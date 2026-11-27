@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+/* Druck / PDF: A4 quer, Hintergrundfarben mitdrucken */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/*
+ * Handy: Eingabefelder mindestens 16px groß.
+ * Kleinere Schrift lässt das iPhone beim Antippen automatisch hineinzoomen – dieser Zoom bleibt danach
+ * stehen, und auf dem Baum (eigene Wisch-/Zoom-Gesten) kommt man nicht mehr heraus: die Seite wirkt eingefroren.
+ */
+@media (pointer: coarse), (max-width: 800px) {
+  input:not([type=checkbox], [type=radio], [type=file]), select, textarea { font-size: 16px !important; }
+}
+
+/* Kein grauer Blitz beim Antippen, kein Text-Vergrößern beim Drehen */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }

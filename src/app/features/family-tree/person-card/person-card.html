@@ -1,0 +1,50 @@
+<button
+  type="button"
+  class="karte"
+  [class]="person().geschlecht"
+  [class.verstorben]="verstorben()"
+  [class.aktiv]="aktiv()"
+  [title]="tooltip()"
+  (click)="gewaehlt.emit(person())"
+>
+  <!-- Porträt im Kranz -->
+  <div class="portrait-bereich">
+    <app-lorbeer [groesse]="112" [farbe]="verstorben() ? 'gold' : 'gruen'" />
+    @if (istIch()) { <span class="ich-marke" title="Это вы">вы</span> }
+    @if (berufSymbol(); as symbol) {
+      <span class="beruf-symbol" [title]="person().beruf" [attr.aria-label]="'Профессия: ' + person().beruf">{{ symbol }}</span>
+    }
+    @if (nummer(); as n) { <span class="kind-nummer" [title]="n + '-й ребёнок'">{{ n }}</span> }
+    <div class="portrait">
+      @if (person().fotoUrl) {
+        <img [src]="person().fotoUrl" alt="" />
+      } @else {
+        <span>{{ initialen() }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- Name auf dem Schriftband -->
+  <div class="band">
+    <svg viewBox="0 0 150 36" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ende" d="M3 12 H24 V33 H3 L10 22.5 Z" />
+      <path class="ende" d="M147 12 H126 V33 H147 L140 22.5 Z" />
+      <path class="falte" d="M15 28 L24 33 V27 Z" />
+      <path class="falte" d="M135 28 L126 33 V27 Z" />
+      <path class="mitte" d="M15 5 Q75 0 135 5 V28 Q75 23 15 28 Z" />
+    </svg>
+    <span class="name">{{ person().vorname }}</span>
+  </div>
+  @if (person().nachname) {
+    <div class="nachname">{{ person().nachname }}</div>
+  }
+  <!-- Dezente Infozeile: Geschlecht · Alter -->
+  <div class="info">
+    <span class="geschlecht" [attr.aria-label]="person().geschlecht === 'maennlich' ? 'мужской пол' : 'женский пол'">
+      {{ person().geschlecht === 'maennlich' ? '♂' : '♀' }}
+    </span>
+    @if (alterText()) {
+      <span class="alter">{{ alterText() }}</span>
+    }
+  </div>
+</button>

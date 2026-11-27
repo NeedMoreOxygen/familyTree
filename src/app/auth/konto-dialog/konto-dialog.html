@@ -1,0 +1,31 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="konto-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="konto-titel">Сменить пароль</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+
+    @if (auth.benutzer(); as ich) {
+      <p class="ich">
+        <strong>{{ ich.anzeigename }}</strong> ({{ ich.benutzername }}) · {{ rollenText[ich.rolle] }}
+      </p>
+    }
+
+    @if (meldung(); as m) {
+      <div class="meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+    }
+
+    <!-- ===== Eigenes Passwort ===== -->
+    <section>
+      <form [formGroup]="passwortForm" (ngSubmit)="passwortAendern()" class="raster" novalidate>
+        <label>Текущий пароль <input type="password" formControlName="alt" autocomplete="current-password" /></label>
+        <label>Новый пароль (мин. 8 символов) <input type="password" formControlName="neu" autocomplete="new-password" /></label>
+        <label>Повторите новый пароль <input type="password" formControlName="wiederholung" autocomplete="new-password" /></label>
+        <div class="unten">
+          <button type="submit" class="btn primaer" [disabled]="beschaeftigt()">Сменить пароль</button>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</div>

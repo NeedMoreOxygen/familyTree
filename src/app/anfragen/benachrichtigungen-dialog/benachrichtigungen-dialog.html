@@ -1,0 +1,93 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="ben-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="ben-titel">Уведомления</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+
+    <nav class="reiter" role="tablist">
+      <button type="button" role="tab" [class.an]="reiter() === 'ereignisse'" [attr.aria-selected]="reiter() === 'ereignisse'"
+              (click)="reiter.set('ereignisse')">
+        События @if (neu().size) { <span class="zahl">{{ neu().size }}</span> }
+      </button>
+      @if (auth.istAdmin()) {
+        <button type="button" role="tab" [class.an]="reiter() === 'anfragen'" [attr.aria-selected]="reiter() === 'anfragen'"
+                (click)="reiter.set('anfragen')">
+          Запросы @if (anzahlOffen()) { <span class="zahl">{{ anzahlOffen() }}</span> }
+        </button>
+      }
+    </nav>
+
+    @if (reiter() === 'ereignisse') {
+      <p class="unterzeile">Дни рождения и дни памяти на ближайшие {{ vorschauTage }} дней, а также ответы администратора.</p>
+      <ul class="liste">
+        @for (m of meldungen.meldungen(); track m.id) {
+          <li class="ereignis" [class]="m.art" [class.neu]="neu().has(m.id)">
+            <span class="symbol" aria-hidden="true">{{ symbol(m.art) }}</span>
+            <span class="ereignis-text">{{ m.text }}</span>
+            @if (m.personId) {
+              <button type="button" class="link" (click)="zeigen.emit(m.personId)">Показать</button>
+            }
+          </li>
+        } @empty {
+          <li class="leer">В ближайшие {{ vorschauTage }} дней событий нет.</li>
+        }
+      </ul>
+    } @else {
+    <div class="filter-reihe">
+      <button type="button" class="filter" [class.an]="nurOffene()" (click)="nurOffene.set(true)">Открытые</button>
+      <button type="button" class="filter" [class.an]="!nurOffene()" (click)="nurOffene.set(false)">Все</button>
+    </div>
+
+    @if (meldung(); as m) {
+      <div class="meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+    }
+
+    <ul class="liste">
+      @for (a of angezeigt(); track a.id) {
+        <li class="eintrag" [class]="a.status">
+          <div class="kopf">
+            <span class="art">{{ a.art === 'verknuepfung' ? '👤 «Это я»' : '✉ Нет в дереве' }}</span>
+            <time [attr.datetime]="a.erstelltAm">{{ a.erstelltAm | date: 'dd.MM.yyyy HH:mm' }}</time>
+          </div>
+
+          @if (a.art === 'verknuepfung') {
+            <p class="text">
+              <strong>{{ a.anzeigename }}</strong> <small>({{ a.benutzername }})</small> сообщает, что это он(а):
+              <button type="button" class="link" (click)="zeigen.emit(a.personId!)" title="Показать в дереве">
+                {{ a.personName }}@if (a.personJahre) { <small> · {{ a.personJahre }}</small> }
+              </button>
+            </p>
+          } @else {
+            <p class="text"><strong>{{ a.anzeigename }}</strong> <small>({{ a.benutzername }})</small> пишет, что его (её) нет в дереве:</p>
+            <blockquote>{{ a.nachricht }}</blockquote>
+          }
+
+          @if (a.status === 'offen') {
+            @if (a.art === 'aufnahme') {
+              <p class="tipp">Добавьте человека через «+ Ребёнок» или «+ Супруг(а)» у родственника, затем отметьте как выполненное —
+                пользователь найдёт себя и отправит запрос «Это я».</p>
+            }
+            <div class="aktionen">
+              @if (a.art === 'verknuepfung') {
+                <button type="button" class="btn primaer" [disabled]="beschaeftigt()" (click)="bestaetigen(a)">✓ Подтвердить</button>
+              } @else {
+                <button type="button" class="btn primaer" [disabled]="beschaeftigt()" (click)="erledigt(a)">✓ Выполнено</button>
+              }
+              <button type="button" class="btn gefahr" [disabled]="beschaeftigt()" (click)="ablehnen(a)">Отклонить</button>
+            </div>
+          } @else {
+            <p class="ergebnis">
+              <span class="status">{{ statusText[a.status] }}</span>
+              {{ a.bearbeitetVon }} · {{ a.bearbeitetAm | date: 'dd.MM.yyyy HH:mm' }}
+              @if (a.antwort) { <br /><em>«{{ a.antwort }}»</em> }
+            </p>
+          }
+        </li>
+      } @empty {
+        <li class="leer">{{ nurOffene() ? 'Новых уведомлений нет 🎉' : 'Уведомлений пока не было' }}</li>
+      }
+    </ul>
+    }
+  </div>
+</div>

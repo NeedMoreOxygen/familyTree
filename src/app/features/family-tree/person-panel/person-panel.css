@@ -1,0 +1,298 @@
+:host { display: block; height: 100%; }
+
+.panel {
+  --akzent: #7a5c35;
+  --geschlecht: #c9b08a;
+  position: relative;
+  height: 100%;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  background: #fffdf8;
+  color: #4a3b2a;
+  box-shadow: -10px 0 30px rgba(60, 40, 20, 0.25);
+  animation: einfahren 0.25s ease-out;
+}
+.panel.maennlich { --geschlecht: #4a90c2; }
+.panel.weiblich { --geschlecht: #d66a8f; }
+@keyframes einfahren { from { transform: translateX(40px); opacity: 0; } }
+
+.schliessen {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 38px; height: 38px; border: none; border-radius: 50%;
+  background: rgba(255, 253, 248, 0.85); color: #4a3b2a;
+  font-size: 24px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== Bild oben ===== */
+.hero { flex-shrink: 0; }
+.bild {
+  position: relative;
+  height: clamp(220px, 42vh, 460px);
+  overflow: hidden;
+  background: #3b2c1c;
+}
+/* Unscharfer, abgedunkelter Hintergrund aus demselben Foto */
+.bild .hintergrund {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  filter: blur(22px) brightness(0.7) saturate(1.1);
+  transform: scale(1.15);
+}
+/* Das eigentliche Foto: vollständig, nie abgeschnitten.
+   Der Rahmen passt sich der Fotogröße an (Passepartout wie bei einem Bilderrahmen). */
+.rahmen {
+  position: relative;
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 26px;
+}
+.foto {
+  display: block;
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.platzhalter {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 6rem; font-weight: 200; color: #fffdf8; letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #c9a97a, #8a6d45);
+}
+
+.titelband {
+  padding: 16px 28px 18px;
+  background: linear-gradient(135deg, #5a4229, #7a5c35);
+  color: #fff;
+  border-bottom: 5px solid var(--geschlecht);
+}
+.titelband h2 { margin: 0; font-size: 1.8rem; font-weight: 600; }
+.unterzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+.jahre { font-size: 1.05rem; opacity: 0.92; letter-spacing: 0.06em; }
+.generation {
+  font-size: 0.75rem; letter-spacing: 0.08em;
+  padding: 2px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ===== Inhalt ===== */
+.inhalt { padding: 8px 28px 28px; }
+section { padding: 16px 0; border-bottom: 1px solid #eee2cd; }
+h3 {
+  margin: 0 0 10px; font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em; color: #a5875c;
+}
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0; }
+dt { color: #8a7458; }
+dd { margin: 0; font-weight: 500; }
+.neben { color: #8a7458; font-weight: 400; }
+.bio { margin: 0; line-height: 1.6; white-space: pre-line; }
+
+.chip {
+  margin: 0 6px 6px 0; padding: 3px 12px;
+  border: 1px solid #d6c4a5; border-radius: 14px;
+  background: #f5eee1; color: #4a3b2a; font: inherit; font-size: 0.9rem; cursor: pointer;
+}
+.chip:hover { background: #ebdfc8; }
+.chip.tot { border-color: #d4a548; background: linear-gradient(135deg, #fbf3dd, #efe4ec); }
+.chip.tot::before { content: '✦ '; color: #c99a3c; font-size: 0.7em; }
+
+/* ===== Formular ===== */
+form { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #7a6650; }
+label.inline { flex-direction: row; align-items: center; gap: 6px; font-size: 0.95rem; color: #4a3b2a; cursor: pointer; }
+input:not([type='radio'], [type='checkbox']), textarea {
+  font: inherit; color: #4a3b2a;
+  padding: 9px 11px; border: 1px solid #d6c4a5; border-radius: 8px; background: #fff;
+}
+input:focus, textarea:focus { outline: 2px solid #c9a97a; outline-offset: 0; }
+fieldset { border: 1px solid #d6c4a5; border-radius: 8px; display: flex; gap: 20px; }
+legend { font-size: 0.85rem; color: #7a6650; }
+.zeile { display: flex; gap: 12px; }
+.zeile label { flex: 1; min-width: 0; }
+.fehler { color: #c0392b; }
+.feld { display: flex; flex-direction: column; gap: 4px; }
+.feldname { font-size: 0.85rem; color: #7a6650; }
+
+.gedenk-box {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border-radius: 10px; border: 1px dashed #d6c4a5;
+  transition: background 0.2s;
+}
+.gedenk-box.an {
+  border: 1px solid #d4a548;
+  background: linear-gradient(135deg, #fbf3dd, #efe4ec);
+}
+
+.aktionen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.btn {
+  padding: 9px 18px; border-radius: 20px; border: 1px solid #c9b08a;
+  background: #fff; color: #4a3b2a; font: inherit; font-weight: 600; cursor: pointer;
+}
+.btn:hover { background: #f5eee1; }
+.btn.primaer { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.btn.gefahr { color: #c0392b; border-color: #e3a49b; margin-left: auto; }
+
+/* ===== Lebende Personen: helles, warmes Bild mit Ranken ===== */
+.panel:not(.verstorben) .bild {
+  background: #f3e6cc;
+}
+.panel:not(.verstorben) .bild .hintergrund {
+  filter: blur(26px) brightness(1.05) saturate(0.9);
+  opacity: 0.55;
+}
+/* warmer Pergament-Schleier + zartes Leuchten in der Geschlechtsfarbe */
+.panel:not(.verstorben) .bild::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--geschlecht) 35%, transparent), transparent 60%),
+    radial-gradient(ellipse at center, rgba(255, 248, 230, 0.35), rgba(220, 193, 149, 0.75));
+}
+.panel:not(.verstorben) .foto {
+  padding: 7px;
+  background: #fffdf8;
+  border-radius: 10px;
+  outline: 1.5px solid #c9a97a;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 1px #e6d7bb, 0 14px 30px rgba(90, 60, 20, 0.35);
+}
+.ecke { position: absolute; z-index: 1; }
+.ecke.oben-links { top: 6px; left: 6px; }
+.ecke.unten-rechts { bottom: 6px; right: 6px; transform: rotate(180deg); }
+.panel:not(.verstorben) .platzhalter {
+  position: relative;
+  width: 150px; height: 150px; margin: auto;
+  border-radius: 50%;
+  font-size: 3.5rem;
+  border: 6px solid #fffdf8;
+  outline: 1.5px solid #c9a97a; outline-offset: 5px;
+  box-shadow: 0 14px 30px rgba(90, 60, 20, 0.35);
+}
+.panel:not(.verstorben) .bild:has(.platzhalter) { display: flex; }
+.panel:not(.verstorben) .titelband {
+  background: linear-gradient(135deg, #6b4f2e, #8a6a3e 60%, #6f5530);
+}
+
+/* ===== Verstorbene: "Светлая память" ===== */
+.panel.verstorben {
+  --akzent: #8a6420;
+  background: linear-gradient(180deg, #fbf6ea 0%, #f3ecf1 100%);
+}
+.verstorben .bild .hintergrund { filter: sepia(0.5) blur(22px) brightness(0.6); }
+.verstorben .bild .foto { filter: sepia(0.5) saturate(0.85) contrast(1.05); }
+/* Goldener Innenrahmen + warme Vignette */
+.verstorben .bild::after {
+  content: '';
+  position: absolute; inset: 10px;
+  border: 1.5px solid rgba(246, 225, 160, 0.85);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px rgba(246, 225, 160, 0.18), inset 0 0 70px rgba(120, 80, 20, 0.4);
+  pointer-events: none;
+}
+.verstorben .titelband {
+  text-align: center;
+  background: linear-gradient(135deg, #3e2c45, #5b4560 60%, #4a3550);
+  border-bottom: 3px solid #d4a548;
+}
+.verstorben .unterzeile { justify-content: center; }
+.verstorben .jahre { color: #f3dc95; font-weight: 600; opacity: 1; }
+.verstorben .generation { border-color: rgba(243, 220, 149, 0.5); color: #f3dc95; }
+.gedenken {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-bottom: 6px;
+  font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: #f3dc95;
+}
+.gedenken .linie { flex: 0 1 60px; height: 1px; background: linear-gradient(90deg, transparent, #f3dc95, transparent); }
+.verstorben h3 { color: #b8862f; }
+.verstorben section { border-bottom-color: #e8dccb; }
+
+/* ===== Hinweise ===== */
+.aenderung { margin: 14px 0 0; font-size: 0.8rem; color: #9a8468; }
+.nur-lesen { margin: 18px 0 0; font-size: 0.85rem; color: #8a7458; font-style: italic; }
+.formfehler {
+  padding: 10px 12px; border-radius: 9px;
+  background: #fdecea; color: #b03a2e; font-size: 0.9rem;
+}
+
+/* ===== Kleine Bildschirme ===== */
+@media (max-width: 520px) {
+  .inhalt { padding: 4px 16px 24px; }
+  .titelband { padding: 14px 16px; }
+  .titelband h2 { font-size: 1.4rem; }
+  .zeile { flex-direction: column; }
+  dl { grid-template-columns: 1fr; gap: 2px 0; }
+  dt { margin-top: 8px; font-size: 0.8rem; }
+  .btn.gefahr { margin-left: 0; }
+}
+
+/* ===== Eigene Person / "Это я" ===== */
+.ich-marke {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em;
+  padding: 2px 10px; border-radius: 10px; background: #f3dc95; color: #5b3f12;
+}
+.anfrage-meldung { margin-top: 14px; padding: 10px 12px; border-radius: 9px; background: #eaf5e4; color: #3f6b2a; font-size: 0.9rem; }
+.anfrage-meldung.fehler { background: #fdecea; color: #b03a2e; }
+.anfrage-offen { margin: 14px 0 0; padding: 10px 12px; border-radius: 9px; background: #fff6e0; color: #7a5a14; font-size: 0.9rem; }
+.link-btn {
+  margin-top: 10px; padding: 0; border: none; background: none;
+  color: #7a5c35; font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer;
+}
+
+/* ===== Vollständiges Profil ===== */
+.profil-link {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+  margin-top: 16px; padding: 12px 14px; border: 1px solid #d6c4a5; border-radius: 12px;
+  background: linear-gradient(135deg, #fffbf0, #f5eee1); color: #4a3b2a;
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.profil-link:hover { border-color: #a5875c; }
+.profil-link small { font-weight: 400; font-size: 0.8rem; color: #8a7458; }
+.bio.kurz { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Speichern/Abbrechen im Schnellformular bleiben unten sichtbar */
+form .aktionen {
+  position: sticky; bottom: 0; z-index: 2;
+  margin: 8px -28px -28px; padding: 12px 28px;
+  background: #fffdf8; border-top: 1px solid #eee2cd;
+  box-shadow: 0 -6px 16px rgba(90, 60, 20, 0.08);
+}
+@media (max-width: 520px) { form .aktionen { margin: 8px -16px -24px; padding: 10px 16px; } }
+
+/* Reihenfolge der Kinder */
+.kinder-reihenfolge { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 6px; }
+.kinder-reihenfolge li { display: flex; align-items: center; gap: 8px; }
+.kinder-reihenfolge .nr {
+  min-width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid #7a5c35;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; color: #5b3f12; background: #fffaf0;
+}
+.kinder-reihenfolge .pfeile { margin-left: auto; display: inline-flex; gap: 4px; }
+.pfeil {
+  width: 30px; height: 28px; border-radius: 6px; border: 1px solid #c9b48f;
+  background: #fffaf0; color: #5b3f12; cursor: pointer; font-size: 0.75rem;
+}
+.pfeil:hover:not(:disabled) { background: #f3e6cc; }
+.pfeil:disabled { opacity: 0.35; cursor: default; }
+
+/* ===== Handy: Panel füllt den Bildschirm ===== */
+@media (max-width: 800px) {
+  .panel { box-shadow: none; }
+  /* Schließen-Knopf bleibt beim Scrollen sichtbar und ist gut zu treffen */
+  .schliessen {
+    position: fixed; z-index: 20;
+    top: max(10px, env(safe-area-inset-top)); right: 10px;
+    width: 46px; height: 46px; font-size: 28px;
+    background: rgba(255, 253, 248, 0.95);
+  }
+  .bild { height: clamp(200px, 32vh, 320px); }
+  .aktionen .btn { min-height: 44px; }
+  .pfeil { width: 44px; height: 40px; font-size: 0.9rem; }
+  .chip { min-height: 36px; }
+}
+
+/* Beruf-Symbol und Навыки */
+.beruf-symbol { font-size: 1.15em; margin-right: 2px; }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill { padding: 3px 12px; border-radius: 14px; background: #efe3cc; border: 1px solid #d6c4a5; font-size: 0.9rem; font-weight: 500; }

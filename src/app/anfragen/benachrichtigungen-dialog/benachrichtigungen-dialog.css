@@ -1,0 +1,75 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(60, 40, 20, 0.45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.dialog {
+  width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+  background: #fffdf8; color: #4a3b2a;
+  border-radius: 18px; padding: 22px 24px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+header { display: flex; align-items: center; justify-content: space-between; }
+h2 { margin: 0; font-size: 1.35rem; }
+.schliessen { width: 36px; height: 36px; border: none; border-radius: 50%; background: #efe5d3; font-size: 22px; cursor: pointer; }
+
+.reiter { display: flex; gap: 4px; margin: 14px 0 10px; border-bottom: 1px solid #eee2cd; }
+.reiter button {
+  border: none; background: none; padding: 8px 14px; font: inherit; font-weight: 600; color: #8a7458;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer;
+}
+.reiter button.an { color: #4a3b2a; border-bottom-color: #7a5c35; }
+.zahl { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: #c0392b; color: #fff; font-size: 0.75rem; }
+
+.meldung { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; background: #eaf5e4; color: #3f6b2a; }
+.meldung.fehler { background: #fdecea; color: #b03a2e; }
+
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.eintrag { border: 1px solid #e3d4b8; border-radius: 12px; padding: 12px 14px; background: #fff; }
+.eintrag.offen { border-left: 4px solid #d4a548; }
+.eintrag.abgelehnt { opacity: 0.8; }
+.kopf { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #8a7458; }
+.art { font-weight: 700; color: #7a5c35; }
+.text { margin: 6px 0; line-height: 1.5; }
+.text small { color: #8a7458; }
+.link { border: none; background: #f5eee1; color: #4a3b2a; font: inherit; font-weight: 600; padding: 1px 8px; border-radius: 8px; cursor: pointer; }
+.link:hover { background: #ebdfc8; }
+blockquote { margin: 6px 0; padding: 8px 12px; border-left: 3px solid #d6c4a5; background: #faf6ee; font-style: italic; white-space: pre-line; }
+.tipp { margin: 6px 0; font-size: 0.8rem; color: #8a7458; }
+.aktionen { display: flex; gap: 8px; margin-top: 8px; }
+.ergebnis { margin: 6px 0 0; font-size: 0.85rem; color: #6b5a45; }
+.status { display: inline-block; padding: 1px 8px; border-radius: 8px; background: #efe5d3; font-weight: 600; margin-right: 4px; }
+.bestaetigt .status, .erledigt .status { background: #e4f1dc; color: #3f6b2a; }
+.abgelehnt .status { background: #fbe0dc; color: #b03a2e; }
+.leer { padding: 24px; text-align: center; color: #8a7458; }
+
+.btn {
+  padding: 7px 16px; border-radius: 18px; border: 1px solid #c9b08a;
+  background: #fff; color: #4a3b2a; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #f5eee1; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primaer { background: #7a5c35; border-color: #7a5c35; color: #fff; }
+.btn.gefahr { color: #c0392b; border-color: #e3a49b; }
+@media (max-width: 520px) { .dialog { padding: 18px 14px; } }
+
+/* ===== События ===== */
+.unterzeile { margin: 0 0 10px; font-size: 0.85rem; color: #8a7458; }
+.ereignis {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px solid #eee2cd; border-radius: 12px; background: #fff;
+}
+.ereignis.neu { border-color: #d4a548; background: #fffbf0; }
+.ereignis.neu .ereignis-text::after { content: 'новое'; margin-left: 8px; padding: 1px 7px; border-radius: 8px; background: #d4a548; color: #fff; font-size: 0.7rem; font-weight: 700; }
+.symbol {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 1.05rem; background: #f5eee1;
+}
+.geburtstag .symbol { background: #fdeee6; }
+.gedenktag .symbol { background: #f1eaf3; }
+.antwort-ok .symbol { background: #e4f1dc; color: #3f6b2a; font-weight: 700; }
+.antwort-nein .symbol { background: #fbe0dc; color: #b03a2e; font-weight: 700; }
+.ereignis-text { flex: 1; line-height: 1.4; font-size: 0.92rem; }
+.filter-reihe { display: flex; gap: 6px; margin-bottom: 10px; }
+.filter { border: 1px solid #d6c4a5; background: #fff; border-radius: 14px; padding: 4px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.filter.an { background: #7a5c35; border-color: #7a5c35; color: #fff; }

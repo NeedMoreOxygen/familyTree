@@ -1,0 +1,23 @@
+@if (auth.benutzer(); as ich) {
+  <button type="button" class="ausloeser" [class.offen]="offen()" (click)="offen.set(!offen())"
+          aria-haspopup="menu" [attr.aria-expanded]="offen()" [title]="ich.anzeigename + ' · ' + rollenText[ich.rolle]">
+    <span class="avatar" aria-hidden="true">{{ ich.anzeigename[0] }}</span>
+    <span class="name">{{ ich.anzeigename }}</span>
+    <span class="pfeil" aria-hidden="true">▾</span>
+  </button>
+
+  @if (offen()) {
+    <div class="menue" role="menu">
+      <div class="kopf">
+        <strong>{{ ich.anzeigename }}</strong>
+        <small>{{ ich.benutzername }} · {{ rollenText[ich.rolle] }}</small>
+      </div>
+      <button type="button" role="menuitem" (click)="offen.set(false); passwortAendern.emit()">Сменить пароль</button>
+      @if (auth.istAdmin()) {
+        <a role="menuitem" routerLink="/verwaltung" (click)="offen.set(false)">Управление пользователями</a>
+      }
+      <hr />
+      <button type="button" role="menuitem" class="abmelden" (click)="auth.abmelden()">Выйти</button>
+    </div>
+  }
+}

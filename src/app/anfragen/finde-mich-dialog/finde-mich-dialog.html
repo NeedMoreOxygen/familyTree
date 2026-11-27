@@ -1,0 +1,77 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="finde-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="finde-titel">Найти себя в дереве</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+
+    <ol class="schritte">
+      <li>Найдите себя в списке и нажмите <strong>«Это я»</strong>.</li>
+      <li>Администратор подтвердит, что это действительно вы.</li>
+      <li>После этого вы сможете изменять свои данные (кроме даты рождения, пола и даты смерти).</li>
+    </ol>
+
+    @if (meldung(); as m) {
+      <div class="meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+    }
+
+    <!-- Aktueller Stand -->
+    @if (verknuepfung.personId(); as id) {
+      <div class="stand ok">
+        ✓ Вы связаны с человеком: <strong>{{ family.finde(id)?.vorname }} {{ family.finde(id)?.nachname }}</strong>
+        <button type="button" class="btn klein" (click)="zeigen.emit(id)">Показать</button>
+      </div>
+    }
+    @for (a of verknuepfung.anfragen(); track a.id) {
+      @if (a.status === 'offen') {
+        <div class="stand offen">
+          ⏳ {{ a.art === 'verknuepfung' ? 'Запрос «это я»: ' + a.personName : 'Сообщение администратору' }}
+          — ожидает подтверждения (с {{ a.erstelltAm | date: 'dd.MM.yyyy' }})
+          <button type="button" class="btn klein" [disabled]="beschaeftigt()" (click)="zurueckziehen(a.id)">Отозвать</button>
+        </div>
+      }
+    }
+
+    <!-- Suche -->
+    @if (verknuepfung.darfAnfragen()) {
+      <section>
+        <input type="search" class="suche" placeholder="Ваше имя или фамилия" autofocus
+               [value]="suche()" (input)="suche.set($any($event.target).value)" aria-label="Поиск по имени" />
+        <ul class="liste">
+          @for (p of treffer(); track p.id) {
+            <li>
+              <span class="mini" [class]="p.geschlecht">
+                @if (p.fotoUrl) { <img [src]="p.fotoUrl" alt="" /> } @else { {{ initialen(p) }} }
+              </span>
+              <span class="text">
+                <strong>{{ p.vorname }} {{ p.nachname }}</strong>
+                <small>{{ unterzeile(p) }}</small>
+              </span>
+              @if (verknuepfung.vergeben().has(p.id)) {
+                <span class="vergeben" title="Уже связан с другим пользователем">занят</span>
+              } @else {
+                <button type="button" class="btn primaer klein" [disabled]="beschaeftigt()" (click)="dasBinIch(p)">Это я</button>
+              }
+            </li>
+          } @empty {
+            <li class="leer">Никого не найдено</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- Nicht im Baum -->
+    @if (!verknuepfung.personId() && !verknuepfung.offeneAufnahme()) {
+      <section class="nicht-da">
+        <h3>Меня нет в дереве</h3>
+        <p>Добавлять новых людей могут только администратор и редакторы. Напишите администратору, кто вы и кем приходитесь семье,
+          например: «Я сын Турахона и Сабохон, родился в 2015 году».</p>
+        <textarea rows="3" maxlength="1000" placeholder="Ваше сообщение администратору"
+                  [value]="nachricht()" (input)="nachricht.set($any($event.target).value)"></textarea>
+        <button type="button" class="btn" [disabled]="beschaeftigt() || nachricht().trim().length < 5" (click)="nachrichtSenden()">
+          Отправить администратору
+        </button>
+      </section>
+    }
+  </div>
+</div>

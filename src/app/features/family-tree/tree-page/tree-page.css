@@ -1,0 +1,207 @@
+:host {
+  display: flex;
+  height: 100vh;
+  height: 100dvh; /* Handy: sichtbare Höhe ohne Adressleiste */
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #f3e3c3 0%, #dcc195 100%);
+  color: #4a3b2a;
+}
+
+/* Linke Seite: Baum (nimmt den ganzen Platz, wenn das Panel zu ist) */
+.links { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Rechte Hälfte: Personen-Panel */
+.rechts { flex: 0 0 50%; min-width: 0; }
+
+header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 16px 24px;
+  position: relative; z-index: 1;
+}
+h1 { margin: 0; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; font-size: 1.6rem; }
+h1 span { font-weight: 600; }
+.werkzeuge { display: flex; gap: 8px; }
+
+button {
+  font: inherit; color: #4a3b2a; cursor: pointer;
+  background: #fffdf8; border: 1px solid #a5875c;
+}
+button:hover:not(:disabled) { background: #f5eee1; }
+button:disabled { opacity: 0.35; cursor: default; }
+.werkzeuge button { padding: 8px 14px; border-radius: 20px; }
+
+/* Baum-Bereich mit Zoom/Verschieben */
+.bereich { flex: 1; position: relative; min-height: 0; }
+.flaeche { position: absolute; inset: 0; }
+.baum { position: relative; display: flex; align-items: flex-start; gap: 90px; padding: 40px; }
+/* Karten liegen über den Linien */
+.baum app-tree-node { position: relative; z-index: 1; }
+.leer { position: absolute; top: 30%; width: 100%; text-align: center; font-size: 1.1rem; }
+
+/* Gemeinsamer Stil der schwebenden Steuerungen */
+.generationen, .zoom {
+  position: absolute;
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid #d6c4a5; border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(90, 60, 20, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+/* Generationen: links, senkrecht */
+.generationen { left: 16px; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.generationen .titel {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #a5875c;
+  margin-bottom: 4px;
+}
+.generationen button { width: 34px; height: 34px; border-radius: 50%; padding: 0; }
+.generationen .pfeil { border: none; background: transparent; font-size: 0.8rem; }
+.generationen .gen.aktiv { background: #7a5c35; border-color: #7a5c35; color: #fff; }
+
+/* Zoom: unten rechts */
+.zoom { right: 16px; bottom: 16px; }
+.zoom button { width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 1.15rem; }
+.prozent { min-width: 48px; text-align: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.hinweis {
+  position: absolute; left: 90px; bottom: 14px;
+  margin: 0; font-size: 0.75rem; color: #8a7458; pointer-events: none;
+}
+
+/* Kleine Bildschirme: Panel liegt über dem Baum */
+@media (max-width: 800px) {
+  .rechts { position: fixed; inset: 0; z-index: 10; }
+  .hinweis { display: none; }
+}
+
+/* ===== Trefferliste ===== */
+.treffer {
+  position: absolute; top: 12px; right: 16px; z-index: 2;
+  width: 270px; max-height: calc(100% - 100px);
+  display: flex; flex-direction: column;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid #d6c4a5; border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(90, 60, 20, 0.18);
+  overflow: hidden;
+}
+.treffer header { padding: 6px 8px; border-bottom: 1px solid #eee2cd; }
+.treffer header button { border: none; background: transparent; padding: 4px 6px; border-radius: 8px; font-size: 0.9rem; }
+.treffer .umschalten { font-weight: 600; }
+.treffer ul { list-style: none; margin: 0; padding: 4px; overflow-y: auto; }
+.treffer li button {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; border: none; border-radius: 10px; background: transparent; text-align: left;
+}
+.treffer li button.aktiv { background: #efe3cc; }
+.treffer li button.tot .mini { box-shadow: 0 0 0 2px #d4a548; }
+.treffer li button.tot .mini img { filter: sepia(0.5); }
+.treffer li button.tot small { color: #9a7128; }
+.mini {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #e8dcc6; color: #8a6d45; font-size: 0.75rem; font-weight: 600;
+  border: 2px solid #c9b08a;
+}
+.mini.maennlich { border-color: #4a90c2; }
+.mini.weiblich { border-color: #d66a8f; }
+.mini img { width: 100%; height: 100%; object-fit: cover; }
+.treffer .text { display: flex; flex-direction: column; min-width: 0; }
+.treffer .text strong { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.treffer .text small { font-size: 0.75rem; color: #8a7458; }
+.treffer .nichts { padding: 12px; text-align: center; color: #8a7458; font-size: 0.9rem; }
+
+/* ===== Speicherstatus ===== */
+.werkzeuge { align-items: center; }
+.speicherstatus { font-size: 0.8rem; color: #8a7458; margin-right: 6px; white-space: nowrap; }
+.speicherstatus.gespeichert { color: #5f7f35; }
+.speicherstatus.fehler { color: #c0392b; font-weight: 600; }
+
+.fehlerband {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 24px 10px; padding: 8px 14px;
+  background: #fdecea; color: #b03a2e; border: 1px solid #f1b8b0; border-radius: 10px;
+  font-size: 0.9rem;
+}
+.fehlerband button { padding: 4px 12px; border-radius: 14px; border-color: #e3a49b; color: #b03a2e; }
+
+/* ===== Druck / PDF: nur Überschrift und ganzer Baum ===== */
+@media print {
+  :host { display: block; height: auto; overflow: visible; background: none; }
+  .werkzeuge, app-filter-leiste, .fehlerband, .generationen, .zoom, .hinweis, .treffer,
+  .leer, .rechts, app-daten-dialog { display: none !important; }
+  header { padding: 0 0 12px; justify-content: center; }
+  .bereich { flex: none; width: 1040px; height: 640px; }
+}
+
+/* ===== Kompakte Werkzeugleiste oben rechts ===== */
+.werkzeuge { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.werkzeuge button { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 0.85rem; }
+.werkzeuge .haupt { background: #7a5c35; border-color: #7a5c35; color: #fff; }
+.werkzeuge .haupt:hover { background: #6a4e2c; }
+.werkzeuge .rund { width: 32px; height: 32px; flex-shrink: 0; padding: 0; border-radius: 50%; font-weight: 700; }
+.speicherstatus { min-width: 18px; text-align: center; font-size: 0.95rem; margin: 0 2px; }
+
+/* ===== Tablet ===== */
+@media (max-width: 1100px) {
+  header { padding: 12px 16px; }
+  h1 { font-size: 1.25rem; letter-spacing: 0.2em; }
+}
+
+/* ===== Handy: nur das Wichtigste, große Tippflächen ===== */
+@media (max-width: 600px) {
+  /* Kopfzeile in einer Zeile: Titel links, Knöpfe rechts */
+  header {
+    flex-wrap: nowrap; gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  }
+  h1 { font-size: 0.95rem; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .werkzeuge { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+  .werkzeuge button { height: 40px; padding: 0 12px; }
+  .werkzeuge .rund { width: 40px; height: 40px; }
+  .werkzeuge .haupt { width: 40px; padding: 0; border-radius: 50%; font-size: 1.4rem; font-weight: 600; }
+  .werkzeuge .haupt .lang { display: none; }
+  /* Auf dem Handy überflüssig: Daten/Export, Drucken, Generationen-Leiste, Prozentanzeige */
+  .nur-pc, .generationen, .prozent { display: none !important; }
+
+  .zoom {
+    right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+    flex-direction: column; gap: 8px; padding: 6px; border-radius: 26px;
+  }
+  .zoom button { width: 44px; height: 44px; font-size: 1.4rem; }
+
+  .treffer { left: 8px; right: 8px; width: auto; top: 8px; max-height: 55%; }
+  .treffer li button { padding: 10px 8px; }
+  .fehlerband { margin: 0 12px 8px; }
+}
+
+/* ===== Benachrichtigungen ===== */
+.glocke { position: relative; font-size: 0.9rem; }
+.zaehler {
+  position: absolute; top: -5px; right: -5px;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: #c0392b; color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 18px;
+  box-shadow: 0 0 0 2px #fffdf8;
+}
+
+/* ===== Hinweisband ("Найдите себя" usw.) ===== */
+.hinweisband {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 24px 10px; padding: 8px 10px 8px 14px; border-radius: 10px;
+  font-size: 0.88rem; border: 1px solid;
+}
+.hinweisband span { flex: 1 1 260px; }
+.hinweisband button { height: 28px; padding: 0 12px; border-radius: 14px; border-color: currentColor; color: inherit; font-size: 0.82rem; font-weight: 600; }
+.hinweisband .weg { width: 28px; padding: 0; border: none; background: transparent; font-size: 1.1rem; }
+.hinweisband.info { background: #fffbf0; border-color: #e6cf98; color: #6b4f14; }
+.hinweisband.warten { background: #fff6e0; border-color: #f0d58f; color: #7a5a14; }
+.hinweisband.ok { background: #eaf5e4; border-color: #b9dca5; color: #3f6b2a; }
+.hinweisband.fehler { background: #fdecea; border-color: #f1b8b0; color: #b03a2e; }
+@media (max-width: 600px) {
+  .hinweisband { margin: 0 12px 8px; padding: 6px 6px 6px 12px; gap: 6px; font-size: 0.82rem; flex-wrap: nowrap; }
+  .hinweisband span { flex: 1 1 auto; }
+  .hinweisband button { height: 34px; flex-shrink: 0; }
+  .hinweisband .weg { width: 34px; }
+}
+@media print { .hinweisband { display: none !important; } }

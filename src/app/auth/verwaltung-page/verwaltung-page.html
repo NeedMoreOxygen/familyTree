@@ -1,0 +1,165 @@
+<div class="seite">
+  <header>
+    <a routerLink="/" class="zurueck">← К дереву</a>
+    <h1>Управление пользователями</h1>
+  </header>
+
+  <main>
+    <!-- Übersicht -->
+    <section class="kacheln" aria-label="Обзор">
+      <div class="kachel"><strong>{{ statistik().gesamt }}</strong><span>пользователей</span></div>
+      <div class="kachel"><strong>{{ statistik().admin }}</strong><span>администраторов</span></div>
+      <div class="kachel"><strong>{{ statistik().bearbeiter }}</strong><span>редакторов</span></div>
+      <div class="kachel"><strong>{{ statistik().leser }}</strong><span>только просмотр</span></div>
+      <div class="kachel" [class.warn]="statistik().gesperrt"><strong>{{ statistik().gesperrt }}</strong><span>заблокировано</span></div>
+      <div class="kachel"><strong>{{ statistik().online }}</strong><span>с активным входом</span></div>
+    </section>
+
+    <nav class="reiter" role="tablist">
+      <button type="button" role="tab" [class.an]="reiter() === 'benutzer'" [attr.aria-selected]="reiter() === 'benutzer'"
+              (click)="reiter.set('benutzer')">Пользователи</button>
+      <button type="button" role="tab" [class.an]="reiter() === 'protokoll'" [attr.aria-selected]="reiter() === 'protokoll'"
+              (click)="protokollZeigen(protokollFilter())">Журнал действий</button>
+    </nav>
+
+    @if (meldung(); as m) {
+      <div class="meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+    }
+
+    @if (reiter() === 'benutzer') {
+      <!-- ===== Benutzer ===== -->
+      <div class="werkzeugleiste">
+        <input type="search" placeholder="Поиск по имени или логину" [value]="suche()"
+               (input)="suche.set($any($event.target).value)" aria-label="Поиск пользователей" />
+        <select [value]="rollenFilter()" (change)="rollenFilter.set($any($event.target).value)" aria-label="Фильтр по правам">
+          <option value="">Все права</option>
+          @for (r of rollen; track r) { <option [value]="r">{{ rollenText[r] }}</option> }
+        </select>
+        <button type="button" class="btn primaer" (click)="neuOffen.set(!neuOffen())">
+          {{ neuOffen() ? 'Закрыть' : '+ Новый пользователь' }}
+        </button>
+      </div>
+
+      @if (neuOffen()) {
+        <form class="neu" [formGroup]="neuForm" (ngSubmit)="anlegen()" novalidate>
+          <label>Логин
+            <input formControlName="benutzername" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            @if (neuForm.controls.benutzername.touched && neuForm.controls.benutzername.invalid) {
+              <small class="fehler">3–40 символов: буквы, цифры, «.», «_», «-»</small>
+            }
+          </label>
+          <label>Имя (видно в истории изменений)
+            <input formControlName="anzeigename" autocomplete="off" />
+          </label>
+          <label>Начальный пароль
+            <input type="text" formControlName="passwort" autocomplete="new-password" />
+            @if (neuForm.controls.passwort.touched && neuForm.controls.passwort.invalid) {
+              <small class="fehler">Не менее 8 символов</small>
+            }
+          </label>
+          <label>Права (по умолчанию — «Только просмотр»)
+            <select formControlName="rolle">
+              @for (r of rollen; track r) { <option [value]="r">{{ rollenText[r] }}</option> }
+            </select>
+            <small>{{ rollenHilfe[neuForm.controls.rolle.value] }}</small>
+          </label>
+          <div class="neu-unten">
+            <button type="submit" class="btn primaer" [disabled]="beschaeftigt()">Создать пользователя</button>
+          </div>
+        </form>
+      }
+
+      <div class="tabelle" role="table" aria-label="Пользователи">
+        <div class="zeile kopf" role="row">
+          <span role="columnheader">Пользователь</span>
+          <span role="columnheader">Права</span>
+          <span role="columnheader">Статус</span>
+          <span role="columnheader">Последний вход</span>
+          <span role="columnheader" class="rechts">Действия</span>
+        </div>
+        @for (b of gefiltert(); track b.id) {
+          <div class="zeile" role="row" [class.gesperrt]="b.gesperrt">
+            <div class="wer" role="cell">
+              <span class="avatar" aria-hidden="true">{{ b.anzeigename[0] }}</span>
+              <span class="namen">
+                <strong>{{ b.anzeigename }} @if (istIch(b)) { <em>(вы)</em> }</strong>
+                <small>{{ b.benutzername }} · создан {{ b.erstelltAm | date: 'dd.MM.yyyy' }}</small>
+                <small class="baum">
+                  @if (b.personName) {
+                    🌳 в дереве: <strong>{{ b.personName }}</strong>
+                    <button type="button" class="link neutral" [disabled]="beschaeftigt()" (click)="verknuepfenFuer.set(b)">изменить</button>
+                    <button type="button" class="link" [disabled]="beschaeftigt()" (click)="verknuepfungLoesen(b)">отвязать</button>
+                  } @else {
+                    🌳 не связан с человеком в дереве
+                    <button type="button" class="link neutral" [disabled]="beschaeftigt()" (click)="verknuepfenFuer.set(b)">связать</button>
+                  }
+                </small>
+              </span>
+            </div>
+            <div role="cell">
+              <select [value]="b.rolle" [disabled]="beschaeftigt() || istIch(b)" (change)="rolleAendern(b, $event)"
+                      [attr.aria-label]="'Права ' + b.benutzername" [title]="rollenHilfe[b.rolle]">
+                @for (r of rollen; track r) { <option [value]="r" [selected]="b.rolle === r">{{ rollenText[r] }}</option> }
+              </select>
+            </div>
+            <div role="cell">
+              @if (b.gesperrt) {
+                <span class="status rot">Заблокирован</span>
+              } @else if (b.sitzungen) {
+                <span class="status gruen">Вошёл ({{ b.sitzungen }})</span>
+              } @else {
+                <span class="status">Активен</span>
+              }
+            </div>
+            <div role="cell" class="klein">
+              {{ b.letzterLogin ? (b.letzterLogin | date: 'dd.MM.yyyy HH:mm') : 'ещё не входил' }}
+            </div>
+            <div role="cell" class="aktionen">
+              <button type="button" class="btn klein" (click)="protokollZeigen(b.id)" title="Что делал этот пользователь">Журнал</button>
+              <button type="button" class="btn klein" [disabled]="beschaeftigt()" (click)="passwortZuruecksetzen(b)">Пароль</button>
+              @if (!istIch(b)) {
+                <button type="button" class="btn klein" [disabled]="beschaeftigt() || !b.sitzungen" (click)="sitzungenBeenden(b)"
+                        title="Выйти на всех устройствах">Завершить сеансы</button>
+                <button type="button" class="btn klein" [class.gefahr]="!b.gesperrt" [disabled]="beschaeftigt()" (click)="sperreUmschalten(b)">
+                  {{ b.gesperrt ? 'Разблокировать' : 'Заблокировать' }}
+                </button>
+                <button type="button" class="btn klein gefahr" [disabled]="beschaeftigt()" (click)="loeschen(b)">Удалить</button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="leer">Никого не найдено</p>
+        }
+      </div>
+    } @else {
+      <!-- ===== Protokoll ===== -->
+      <div class="werkzeugleiste">
+        <select [value]="protokollFilter() ?? ''" (change)="protokollFilterGewaehlt($event)" aria-label="Фильтр по пользователю">
+          <option value="">Все пользователи</option>
+          @for (b of benutzer(); track b.id) {
+            <option [value]="b.id" [selected]="protokollFilter() === b.id">{{ b.anzeigename }} ({{ b.benutzername }})</option>
+          }
+        </select>
+        <button type="button" class="btn" (click)="protokollLaden()">↻ Обновить</button>
+      </div>
+
+      <ol class="protokoll">
+        @for (e of protokoll(); track e.id) {
+          <li [class.warn]="istWarnung(e.aktion)">
+            <time [attr.datetime]="e.zeit">{{ e.zeit | date: 'dd.MM.yyyy HH:mm' }}</time>
+            <span class="wer">{{ e.benutzername ?? '—' }}</span>
+            <span class="was">{{ aktionBeschriftung(e.aktion) }}</span>
+            @if (e.details) { <span class="details">{{ e.details }}</span> }
+          </li>
+        } @empty {
+          <li class="leer">Записей нет</li>
+        }
+      </ol>
+    }
+  </main>
+</div>
+
+@if (verknuepfenFuer(); as b) {
+  <app-person-auswahl-dialog [fuer]="b.anzeigename" [aktuell]="b.personId" [vergeben]="vergeben()"
+                             (gewaehlt)="personGewaehlt(b, $event)" (geschlossen)="verknuepfenFuer.set(undefined)" />
+}

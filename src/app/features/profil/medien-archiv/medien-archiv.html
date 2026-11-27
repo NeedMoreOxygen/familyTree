@@ -1,0 +1,83 @@
+<!-- Filter nach Kategorie -->
+<div class="filter" role="tablist" aria-label="Категории архива">
+  <button type="button" [class.an]="!filter()" (click)="filter.set('')">Все <span>{{ medien().length }}</span></button>
+  @for (k of kategorien; track k) {
+    <button type="button" [class.an]="filter() === k" (click)="filter.set(k)">
+      {{ kategorieText[k] }} @if (anzahl()[k]) { <span>{{ anzahl()[k] }}</span> }
+    </button>
+  }
+</div>
+
+<!-- Hochladen -->
+@if (darfHochladen()) {
+  <div class="hochladen">
+    <select [value]="upKategorie()" (change)="upKategorie.set($any($event.target).value)" aria-label="Категория">
+      @for (k of kategorien; track k) { <option [value]="k" [selected]="upKategorie() === k">{{ kategorieText[k] }}</option> }
+    </select>
+    <input type="text" placeholder="Подпись (необязательно)" maxlength="200" [value]="upTitel()"
+           (input)="upTitel.set($any($event.target).value)" aria-label="Подпись" />
+    <label class="btn primaer" [class.gesperrt]="!!fortschritt()">
+      ⬆ Загрузить файлы
+      <input type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf"
+             [disabled]="!!fortschritt()" (change)="hochladen($event)" />
+    </label>
+    <small>Фото (JPG, PNG, GIF, WebP), видео (MP4, WebM) и PDF, до 50 МБ</small>
+  </div>
+}
+@if (fortschritt()) { <p class="fortschritt">⟳ {{ fortschritt() }}</p> }
+@if (meldung(); as m) { <p class="meldung" [class.fehler]="m.fehler">{{ m.text }}</p> }
+
+<!-- Raster -->
+<ul class="raster">
+  @for (m of gefiltert(); track m.id) {
+    <li>
+      <button type="button" class="kachel" (click)="offen.set(m)" [title]="m.titel || m.dateiname">
+        @if (istBild(m)) {
+          <img [src]="m.url" [alt]="m.titel || m.dateiname" loading="lazy" />
+        } @else if (istVideo(m)) {
+          <video [src]="m.url" preload="metadata" muted></video>
+          <span class="play" aria-hidden="true">▶</span>
+        } @else {
+          <span class="doc" aria-hidden="true">📄</span>
+        }
+        <span class="unter">{{ m.titel || m.dateiname }}</span>
+      </button>
+    </li>
+  } @empty {
+    <li class="leer">{{ filter() ? 'В этой категории пока ничего нет' : 'Архив пока пуст' }}</li>
+  }
+</ul>
+
+<!-- Vollbild -->
+@if (offen(); as m) {
+  <div class="vollbild" (click)="offen.set(undefined)" role="dialog" [attr.aria-label]="m.titel || m.dateiname">
+    <div class="vb-inhalt" (click)="$event.stopPropagation()">
+      <div class="vb-medium">
+        @if (istBild(m)) {
+          <img [src]="m.url" [alt]="m.titel || m.dateiname" />
+        } @else if (istVideo(m)) {
+          <video [src]="m.url" controls autoplay></video>
+        } @else {
+          <div class="vb-doc">📄<br />{{ m.dateiname }}<br />
+            <a class="btn primaer" [href]="m.url" target="_blank" rel="noopener">Открыть документ</a>
+          </div>
+        }
+      </div>
+      <div class="vb-info">
+        <div>
+          <strong>{{ m.titel || m.dateiname }}</strong>
+          <small>{{ kategorieText[m.kategorie] }} · {{ m.erstelltAm | date: 'dd.MM.yyyy' }}@if (m.hochgeladenVon) { · {{ m.hochgeladenVon }} } · {{ groesse(m.groesse) }}</small>
+        </div>
+        <div class="vb-knoepfe">
+          @if (gefiltert().length > 1) {
+            <button type="button" class="btn" (click)="blaettern(-1)" aria-label="Предыдущий">‹</button>
+            <button type="button" class="btn" (click)="blaettern(1)" aria-label="Следующий">›</button>
+          }
+          <a class="btn" [href]="m.url" [attr.download]="m.dateiname">⬇ Скачать</a>
+          @if (darfHochladen()) { <button type="button" class="btn gefahr" (click)="loeschen(m)">Удалить</button> }
+          <button type="button" class="btn" (click)="offen.set(undefined)">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

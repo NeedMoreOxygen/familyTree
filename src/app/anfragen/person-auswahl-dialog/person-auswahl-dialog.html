@@ -1,0 +1,36 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="auswahl-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="auswahl-titel">Связать «{{ fuer() }}» с человеком</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+    <p class="hinweis">Пользователь сможет изменять данные выбранного человека (кроме пола, даты рождения и даты смерти).
+      Его открытые запросы «Это я» будут закрыты автоматически.</p>
+
+    <input type="search" class="suche" placeholder="Имя или фамилия" autofocus
+           [value]="suche()" (input)="suche.set($any($event.target).value)" aria-label="Поиск по имени" />
+
+    <ul class="liste">
+      @for (p of treffer(); track p.id) {
+        <li [class.aktuell]="p.id === aktuell()">
+          <span class="mini" [class]="p.geschlecht">
+            @if (p.fotoUrl) { <img [src]="p.fotoUrl" alt="" /> } @else { {{ initialen(p) }} }
+          </span>
+          <span class="text">
+            <strong>{{ p.vorname }} {{ p.nachname }}</strong>
+            <small>{{ unterzeile(p) }}</small>
+          </span>
+          @if (p.id === aktuell()) {
+            <span class="marke">сейчас</span>
+          } @else if (vergeben().get(p.id); as besitzer) {
+            <span class="marke" [title]="'Уже связан с пользователем ' + besitzer">{{ besitzer }}</span>
+          } @else {
+            <button type="button" class="btn" (click)="gewaehlt.emit(p)">Выбрать</button>
+          }
+        </li>
+      } @empty {
+        <li class="leer">Никого не найдено</li>
+      }
+    </ul>
+  </div>
+</div>

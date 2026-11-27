@@ -1,0 +1,17 @@
+<!-- Linien zeichnet <app-linien> (SVG) anhand der Kartenpositionen -->
+<div class="paar">
+  <app-person-card [person]="person()" [nummer]="nummer()" (gewaehlt)="gewaehlt.emit($event)" />
+  @if (partner(); as partner) {
+    <app-person-card [person]="partner" (gewaehlt)="gewaehlt.emit($event)" />
+  }
+</div>
+
+@if (kinder().length) {
+  <ul>
+    @for (kind of kinder(); track kind.id) {
+      <li>
+        <app-tree-node [person]="kind" [nummer]="kinder().length > 1 ? $index + 1 : undefined" (gewaehlt)="gewaehlt.emit($event)" />
+      </li>
+    }
+  </ul>
+}

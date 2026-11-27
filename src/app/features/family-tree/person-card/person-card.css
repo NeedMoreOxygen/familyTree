@@ -1,0 +1,134 @@
+/* Maße passen zu karten-masse.ts (Linien docken dort an) */
+:host { display: block; width: 150px; transition: opacity 0.25s, filter 0.25s; }
+
+.karte {
+  --umriss: #3b2a1a;
+  position: relative;
+  display: block;
+  width: 150px;
+  padding: 0 0 4px;
+  border: none; background: none;
+  font: inherit; color: var(--umriss);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.karte:hover { transform: translateY(-3px); }
+.karte:focus-visible { outline: 2px dashed #7a5c35; outline-offset: 4px; border-radius: 12px; }
+
+/* ===== Porträt im Kranz ===== */
+.portrait-bereich {
+  position: relative;
+  width: 112px; height: 112px;
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.portrait {
+  position: relative; z-index: 1;
+  width: 80px; height: 80px;
+  border-radius: 50%; overflow: hidden;
+  background: #e8dcc6;
+  border: 2px solid var(--umriss);
+  box-shadow: 0 0 0 3px #fffaf0, 0 4px 10px rgba(60, 40, 20, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; font-weight: 700; color: #8a6d45;
+  transition: box-shadow 0.15s;
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.karte.aktiv .portrait {
+  box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px #7a5c35, 0 0 18px 4px rgba(122, 92, 53, 0.55);
+}
+
+/* ===== Schriftband mit Namen ===== */
+.band {
+  position: relative;
+  width: 150px; height: 36px;
+  margin-top: -16px; /* überlappt den Kranz wie auf einem Wappen */
+  z-index: 2;
+}
+.band svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.band path { stroke: var(--umriss); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.band .mitte { fill: #fffaf0; }
+.band .ende { fill: #ecd9b0; }
+.band .falte { fill: #b89a68; }
+.name {
+  position: absolute; left: 22px; right: 22px; top: 4px;
+  font-family: 'Oswald', 'Roboto Condensed', 'Arial Narrow', 'Liberation Sans Narrow', sans-serif;
+  font-stretch: condensed;
+  font-size: 15px; font-weight: 600; letter-spacing: 0.01em; line-height: 22px;
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nachname {
+  margin-top: 1px;
+  font-weight: 600;
+  font-size: 0.72rem; color: #7a6650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* ===== Infozeile: Geschlecht · Alter ===== */
+.info {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 3px;
+  font-size: 0.74rem; line-height: 1.2; color: #6b5a45;
+  font-variant-numeric: tabular-nums;
+}
+.geschlecht {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  font-size: 11px; font-weight: 700; line-height: 1;
+}
+.maennlich .geschlecht { color: #3d5f8f; background: #e3ebf5; }
+.weiblich .geschlecht { color: #8f3d62; background: #f5e3ec; }
+.alter::before { content: '·'; margin-right: 6px; color: #b8a58a; }
+
+/* ===== Verstorbene: goldener Kranz, Sepia, goldenes Band ===== */
+.verstorben .portrait {
+  background: #e9dcc9;
+  box-shadow: 0 0 0 3px #f6e7b4, 0 0 14px rgba(212, 165, 72, 0.7);
+}
+.verstorben .portrait img { filter: sepia(0.55) saturate(0.85) contrast(1.05) brightness(1.03); }
+.verstorben .band .mitte { fill: #f8ecc4; }
+.verstorben .band .ende { fill: #e5cb86; }
+.verstorben .band .falte { fill: #a5772a; }
+.verstorben .name { color: #5b3f12; }
+.verstorben .info { color: #7a6340; }
+.verstorben .geschlecht { color: #7a6340; background: #efe4cc; }
+
+/* ===== Suche / Filter ===== */
+:host(.gedimmt) { opacity: 0.25; filter: grayscale(0.7); }
+:host(.treffer) .portrait { outline: 3px solid #e9b949; outline-offset: 6px; }
+
+/* ===== Eigene Person ===== */
+.ich-marke {
+  position: absolute; bottom: 8px; right: 2px; z-index: 3;
+  padding: 1px 7px; border-radius: 9px;
+  background: #f3dc95; color: #5b3f12; border: 1px solid #b8862f;
+  font-size: 0.68rem; font-weight: 700;
+}
+
+/* Nummer unter den Geschwistern (oben links) */
+.kind-nummer {
+  position: absolute; top: 2px; left: 6px; z-index: 3;
+  min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 11px;
+  background: #fffaf0; color: #5b3f12; border: 1.5px solid #7a5c35;
+  font-size: 0.75rem; font-weight: 700; line-height: 19px; text-align: center;
+}
+
+/* Kurz aufleuchten, wenn die Person im Baum gezeigt wird (z.B. nach dem Bearbeiten) */
+:host(.hervorgehoben) .portrait { animation: aufleuchten 0.85s ease-in-out 3; }
+@keyframes aufleuchten {
+  0%, 100% { box-shadow: 0 0 0 3px #fffaf0, 0 4px 10px rgba(60, 40, 20, 0.3); }
+  50% { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 7px #e0a63a, 0 0 26px 8px rgba(224, 166, 58, 0.7); }
+}
+
+/* Beruf als Symbol oben rechts (💻 Программист, 📚 Школьник, 💉 Врач …) */
+.beruf-symbol {
+  position: absolute; top: -2px; right: 0; z-index: 3;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #fffaf0; border: 1.5px solid #c9a97a;
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.25);
+  font-size: 19px; line-height: 1;
+}

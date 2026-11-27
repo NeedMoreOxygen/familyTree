@@ -1,0 +1,15 @@
+/* Nur Anordnung – die Verbindungslinien zeichnet <app-linien> als SVG. */
+:host { display: flex; flex-direction: column; align-items: center; }
+
+/* Paar nebeneinander, mit Platz für die Ehe-Linie */
+.paar { display: flex; align-items: flex-start; gap: 36px; }
+
+/* Kinder: Abstand nach oben für Querbalken, nebeneinander mit Abstand */
+ul {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 70px 0 0;
+  list-style: none;
+}
+li { padding: 0 14px; }

@@ -1,0 +1,123 @@
+.seite {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #f3e3c3 0%, #dcc195 100%);
+  color: #4a3b2a;
+}
+header {
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 24px; border-bottom: 1px solid rgba(165, 135, 92, 0.35);
+}
+h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.zurueck {
+  padding: 6px 14px; border-radius: 18px; border: 1px solid #a5875c; background: #fffdf8;
+  color: #4a3b2a; text-decoration: none; font-size: 0.9rem; white-space: nowrap;
+}
+.zurueck:hover { background: #f5eee1; }
+main { max-width: 1150px; margin: 0 auto; padding: 20px 24px 40px; }
+
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kachel {
+  background: #fffdf8; border: 1px solid #e3d4b8; border-radius: 12px; padding: 12px 14px;
+  display: flex; flex-direction: column;
+}
+.kachel strong { font-size: 1.5rem; line-height: 1.1; }
+.kachel span { font-size: 0.8rem; color: #8a7458; }
+.kachel.warn strong { color: #c0392b; }
+
+.reiter { display: flex; gap: 4px; margin: 22px 0 12px; border-bottom: 1px solid rgba(165, 135, 92, 0.4); }
+.reiter button {
+  border: none; background: none; padding: 10px 16px; font: inherit; font-weight: 600; color: #8a7458;
+  border-bottom: 3px solid transparent; cursor: pointer; margin-bottom: -1px;
+}
+.reiter button.an { color: #4a3b2a; border-bottom-color: #7a5c35; }
+
+.meldung { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: #eaf5e4; color: #3f6b2a; }
+.meldung.fehler { background: #fdecea; color: #b03a2e; }
+
+.werkzeugleiste { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.werkzeugleiste input { flex: 1 1 220px; }
+input, select {
+  font: inherit; font-size: 0.9rem; color: #4a3b2a;
+  padding: 8px 10px; border: 1px solid #d6c4a5; border-radius: 8px; background: #fff;
+}
+input:focus, select:focus { outline: 2px solid #c9a97a; outline-offset: 0; }
+
+.neu {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
+  background: #fffdf8; border: 1px solid #e3d4b8; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+}
+.neu label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #7a6650; }
+.neu small { color: #9a8468; }
+.neu .fehler { color: #c0392b; }
+.neu-unten { grid-column: 1 / -1; }
+
+.tabelle { background: #fffdf8; border: 1px solid #e3d4b8; border-radius: 12px; overflow: hidden; }
+.zeile {
+  display: grid; grid-template-columns: minmax(200px, 2fr) 160px 140px 140px minmax(260px, 3fr);
+  gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid #f1e8d8;
+}
+.zeile.kopf { border-top: none; background: #f5eee1; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #8a7458; }
+.zeile.gesperrt { background: #fbf3f1; }
+.zeile.gesperrt .namen strong { color: #8a7458; }
+.rechts { text-align: right; }
+.wer { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #7a5c35; color: #fff; font-weight: 700; text-transform: uppercase;
+}
+.gesperrt .avatar { background: #b9ab9b; }
+.namen { display: flex; flex-direction: column; min-width: 0; }
+.namen strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.namen em { font-weight: 400; color: #8a7458; font-style: normal; }
+.namen small, .klein { font-size: 0.8rem; color: #8a7458; }
+.zeile select { width: 100%; padding: 6px 8px; font-size: 0.85rem; }
+.status { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.8rem; background: #efe5d3; }
+.status.gruen { background: #e4f1dc; color: #3f6b2a; }
+.status.rot { background: #fbe0dc; color: #b03a2e; }
+.aktionen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.leer { padding: 20px; text-align: center; color: #8a7458; }
+
+.btn {
+  padding: 8px 16px; border-radius: 18px; border: 1px solid #c9b08a;
+  background: #fff; color: #4a3b2a; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: #f5eee1; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primaer { background: #7a5c35; border-color: #7a5c35; color: #fff; }
+.btn.gefahr { color: #c0392b; border-color: #e3a49b; }
+.btn.klein { padding: 4px 10px; font-size: 0.8rem; }
+
+.protokoll { list-style: none; margin: 0; padding: 0; background: #fffdf8; border: 1px solid #e3d4b8; border-radius: 12px; overflow: hidden; }
+.protokoll li {
+  display: grid; grid-template-columns: 130px 140px 230px 1fr; gap: 12px;
+  padding: 8px 14px; border-top: 1px solid #f1e8d8; font-size: 0.88rem;
+}
+.protokoll li:first-child { border-top: none; }
+.protokoll li.warn .was { color: #b03a2e; }
+.protokoll time { color: #8a7458; font-variant-numeric: tabular-nums; }
+.protokoll .wer { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.protokoll .details { color: #6b5a45; overflow-wrap: anywhere; }
+.protokoll .leer { display: block; }
+
+/* ===== Tablet / Handy: Tabelle als Karten ===== */
+@media (max-width: 900px) {
+  .zeile.kopf { display: none; }
+  .zeile { grid-template-columns: 1fr 1fr; }
+  .wer, .aktionen { grid-column: 1 / -1; }
+  .aktionen { justify-content: flex-start; }
+  .protokoll li { grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+  .protokoll .was, .protokoll .details { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 16px; }
+  main { padding: 14px 12px 30px; }
+  .kacheln { grid-template-columns: repeat(3, 1fr); }
+  .kachel { padding: 8px 10px; }
+  .kachel strong { font-size: 1.2rem; }
+}
+
+.namen .baum { margin-top: 2px; }
+.namen .baum strong { overflow: visible; white-space: normal; font-weight: 600; color: #4a3b2a; }
+.link { border: none; background: none; padding: 0 0 0 4px; color: #b03a2e; font: inherit; font-size: 0.78rem; text-decoration: underline; cursor: pointer; }
+.link.neutral { color: #7a5c35; }

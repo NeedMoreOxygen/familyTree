@@ -1,0 +1,468 @@
+@if (person(); as p) {
+<div class="seite" [class.bearbeiten]="imBearbeiten()">
+  <!-- ===== Kopfzeile ===== -->
+  <header class="leiste">
+    <button type="button" class="zurueck" (click)="zumBaum()">← К дереву</button>
+    <span class="leiste-titel">Профиль</span>
+    @if (gespeichertHinweis()) { <span class="gespeichert" role="status">✓ Сохранено</span> }
+    @if (family.fehler(); as f) { <span class="fehler-text" role="alert">⚠ {{ f }}</span> }
+  </header>
+
+  <!-- ===== Profilkopf ===== -->
+  <section class="kopf" [class.verstorben]="verstorben(p)">
+    <div class="foto">
+      @if (p.fotoUrl) { <img [src]="p.fotoUrl" [alt]="p.vorname" /> } @else { <span>{{ initialen(p) }}</span> }
+      @if (darfBearbeiten()) {
+        <label class="foto-knopf" [class.laeuft]="fotoLaeuft()" title="Загрузить новое фото профиля">
+          {{ fotoLaeuft() ? '⟳' : '📷' }}
+          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" [disabled]="fotoLaeuft()" (change)="fotoGewaehlt($event)" />
+        </label>
+      }
+    </div>
+    <div class="kopf-text">
+      <h1>{{ p.vorname }} @if (profilAnsicht().zweiterVorname) { {{ profilAnsicht().zweiterVorname }} } {{ p.nachname }}</h1>
+      <div class="marken">
+        @if (istIch()) { <span class="marke ich">Это вы</span> }
+        @if (jahre(p)) { <span class="marke">{{ jahre(p) }}</span> }
+        @if (alterText()) { <span class="marke">{{ verstorben(p) ? 'прожил(а) ' : '' }}{{ alterText() }}</span> }
+        @if (generation(); as g) { <span class="marke">Поколение {{ g }}</span> }
+        @if (verstorben(p)) { <span class="marke gedenken">✦ Светлая память</span> }
+      </div>
+      @if (profilAnsicht().kurzbiografie) { <p class="kurzbio">{{ profilAnsicht().kurzbiografie }}</p> }
+    </div>
+    @if (darfBearbeiten() && !imBearbeiten()) {
+      <button type="button" class="btn primaer" (click)="bearbeitenStarten()">✎ {{ selbstModus() ? 'Изменить мои данные' : 'Редактировать' }}</button>
+    }
+  </section>
+
+  <div class="layout">
+    <!-- ===== Abschnitts-Navigation ===== -->
+    <nav class="navigation" aria-label="Разделы профиля">
+      @for (a of abschnitte; track a[0]) {
+        <button type="button" (click)="springen(a[0])">{{ a[1] }}</button>
+      }
+    </nav>
+
+    <main>
+    @if (imBearbeiten() && entwurf; as e) {
+      <!-- ================= BEARBEITEN ================= -->
+      <form #formular="ngForm" (ngSubmit)="speichern()" novalidate>
+        @if (selbstModus()) {
+          <p class="sperre">🔒 Пол, дату рождения, данные о смерти, адрес и родственные связи может изменить только администратор или редактор.</p>
+        }
+
+        <section id="abschnitt-grund" class="karte">
+          <h2>Основное</h2>
+          <div class="raster">
+            <label>Имя *
+              <input name="vorname" [(ngModel)]="e.daten.vorname" required maxlength="100" #vn="ngModel" [class.ungueltig]="vn.invalid && vn.touched" />
+            </label>
+            <label>Второе имя / отчество <input name="zweiterVorname" [(ngModel)]="e.daten.profil.zweiterVorname" maxlength="100" /></label>
+            <label>Фамилия <input name="nachname" [(ngModel)]="e.daten.nachname" maxlength="100" /></label>
+          </div>
+          <div class="raster">
+            <fieldset [disabled]="selbstModus()">
+              <legend>Пол *</legend>
+              <label class="inline"><input type="radio" name="geschlecht" value="maennlich" [(ngModel)]="e.daten.geschlecht" /> ♂ Мужской</label>
+              <label class="inline"><input type="radio" name="geschlecht" value="weiblich" [(ngModel)]="e.daten.geschlecht" /> ♀ Женский</label>
+            </fieldset>
+            <div class="feld breit">
+              <span class="feldname">Дата рождения *</span>
+              <app-datum-feld name="geburtsdatum" [(ngModel)]="e.daten.geburtsdatum" [disabled]="selbstModus()" #gd="ngModel" bezeichnung="Дата рождения" />
+              @if (datumFehlerText(gd.errors); as t) { <small class="fehler">{{ t }}</small> }
+            </div>
+          </div>
+          <div class="raster">
+            <label>Место рождения <input name="geburtsort" [(ngModel)]="e.daten.geburtsort" maxlength="100" /></label>
+            <label>Страна рождения <input name="geburtsland" [(ngModel)]="e.daten.profil.geburtsland" maxlength="100" /></label>
+            <label>Национальность <input name="nationalitaet" [(ngModel)]="e.daten.profil.nationalitaet" maxlength="100" /></label>
+            <label>Гражданство <input name="staatsangehoerigkeit" [(ngModel)]="e.daten.profil.staatsangehoerigkeit" maxlength="100" /></label>
+            <label>Родной язык <input name="muttersprache" [(ngModel)]="e.daten.profil.muttersprache" maxlength="100" /></label>
+            <label>Семейное положение
+              <select name="familienstand" [(ngModel)]="e.daten.profil.familienstand">
+                <option [ngValue]="undefined">— не указано —</option>
+                @for (f of familienstaende; track f) { <option [ngValue]="f">{{ familienstandText[f] }}</option> }
+              </select>
+            </label>
+            <label>Место жительства <input name="wohnort" [(ngModel)]="e.daten.profil.wohnort" maxlength="100" /></label>
+            <label>Профессия
+              <span class="beruf-eingabe">
+                <span class="beruf-vorschau" aria-hidden="true">{{ berufSymbol(e.daten.beruf) ?? '💼' }}</span>
+                <input name="beruf" [(ngModel)]="e.daten.beruf" maxlength="100" list="beruf-vorschlaege"
+                       placeholder="например: врач, программист, школьник" autocomplete="off" />
+              </span>
+              <datalist id="beruf-vorschlaege">
+                @for (b of berufVorschlaege; track b) { <option [value]="b"></option> }
+              </datalist>
+            </label>
+          </div>
+          <div class="feld"><span class="feldname">Другие языки</span>
+            <app-chips-eingabe [(werte)]="e.daten.profil.weitereSprachen" platzhalter="например: русский, английский" />
+          </div>
+          @if (darfAdresse()) {
+            <!-- Eigene Adresse: die Person entscheidet, ob andere sie sehen (Admin sieht immer alles) -->
+            <div class="adresse-feld">
+              <label>Текущий адрес <input name="adresse" [(ngModel)]="e.daten.adresse" maxlength="300" autocomplete="street-address" /></label>
+              <label class="inline schalter">
+                <input type="checkbox" name="adresseOeffentlich" [(ngModel)]="e.daten.adresseOeffentlich" />
+                Показывать адрес другим пользователям
+              </label>
+              <small>{{ e.daten.adresseOeffentlich ? '👁 Адрес видят все пользователи' : '🔒 Адрес видите только вы и администратор' }}</small>
+            </div>
+          }
+          <div class="gedenk" [class.an]="e.daten.verstorben">
+            <label class="inline"><input type="checkbox" name="verstorben" [(ngModel)]="e.daten.verstorben" [disabled]="selbstModus()" /> Умер(ла)</label>
+            @if (e.daten.verstorben) {
+              <div class="raster">
+                <div class="feld breit">
+                  <span class="feldname">Дата смерти (если известна)</span>
+                  <app-datum-feld name="sterbedatum" [(ngModel)]="e.daten.sterbedatum" [disabled]="selbstModus()" #sd="ngModel" bezeichnung="Дата смерти" />
+                  @if (datumFehlerText(sd.errors); as t) { <small class="fehler">{{ t }}</small> }
+                </div>
+                <label>Место смерти <input name="sterbeort" [(ngModel)]="e.daten.profil.sterbeort" maxlength="100" [disabled]="selbstModus()" /></label>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="abschnitt-herkunft" class="karte">
+          <h2>Семья</h2>
+          <p class="hinweis">Родственники связываются с их собственными профилями. Только если родителя нет в дереве (первое поколение), можно просто написать имя.</p>
+          <div class="raster">
+            <div class="feld">
+              <span class="feldname">Отец</span>
+              @if (!selbstModus()) {
+                <select name="vaterId" [(ngModel)]="e.vaterId">
+                  <option value="">— нет в дереве —</option>
+                  @for (o of vaterOptionen(); track o.id) { <option [value]="o.id">{{ name(o) }}</option> }
+                </select>
+              } @else if (vater(); as v) { <span class="fest">{{ name(v) }}</span> }
+              @if (!e.vaterId) {
+                <input name="vaterName" [(ngModel)]="e.daten.profil.vaterName" maxlength="100" placeholder="Имя отца (если его нет в дереве)" />
+              }
+            </div>
+            <div class="feld">
+              <span class="feldname">Мать</span>
+              @if (!selbstModus()) {
+                <select name="mutterId" [(ngModel)]="e.mutterId">
+                  <option value="">— нет в дереве —</option>
+                  @for (o of mutterOptionen(); track o.id) { <option [value]="o.id">{{ name(o) }}</option> }
+                </select>
+              } @else if (mutter(); as m) { <span class="fest">{{ name(m) }}</span> }
+              @if (!e.mutterId) {
+                <input name="mutterName" [(ngModel)]="e.daten.profil.mutterName" maxlength="100" placeholder="Имя матери (если её нет в дереве)" />
+              }
+            </div>
+            <div class="feld">
+              <span class="feldname">Супруг(а)</span>
+              @if (!selbstModus()) {
+                <select name="partnerId" [(ngModel)]="e.partnerId">
+                  <option value="">— нет —</option>
+                  @for (o of partnerOptionen(); track o.id) { <option [value]="o.id">{{ name(o) }}</option> }
+                </select>
+                <small class="tipp">Нового супруга можно добавить в дереве кнопкой «+ Супруг(а)».</small>
+              } @else { <span class="fest">{{ partner() ? name(partner()!) : '—' }}</span> }
+            </div>
+          </div>
+          <p class="hinweis">Братья, сёстры и дети определяются автоматически по родителям. Детей добавляют в дереве кнопкой «+ Ребёнок».</p>
+        </section>
+
+        <section id="abschnitt-bildung" class="karte">
+          <h2>Образование</h2>
+          @for (art of bildungsarten; track art) {
+            <div class="gruppe">
+              <div class="gruppe-kopf">
+                <h3>{{ bildungText[art] }}</h3>
+                <button type="button" class="btn klein" (click)="bildungHinzufuegen(art)">+ Добавить</button>
+              </div>
+              @for (b of bildungNach(art, e.daten.profil.bildung); track b; let i = $index) {
+                <div class="eintrag">
+                  <div class="raster">
+                    <label>{{ art === 'zertifikat' ? 'Название сертификата' : 'Учреждение' }} *
+                      <input [name]="'b-' + art + '-e-' + i" [(ngModel)]="b.einrichtung" required maxlength="200" #be="ngModel" [class.ungueltig]="be.invalid && be.touched" />
+                    </label>
+                    @if (art !== 'kindergarten') {
+                      <label>{{ art === 'zertifikat' ? 'Кем выдан / тема' : 'Специальность / направление' }} <input [name]="'b-' + art + '-f-' + i" [(ngModel)]="b.fach" maxlength="200" /></label>
+                    }
+                    <label>Город <input [name]="'b-' + art + '-o-' + i" [(ngModel)]="b.ort" maxlength="100" /></label>
+                    @if (art === 'universitaet' || art === 'master' || art === 'schule') {
+                      <label>Диплом / степень <input [name]="'b-' + art + '-a-' + i" [(ngModel)]="b.abschluss" maxlength="200" /></label>
+                    }
+                  </div>
+                  @if (art === 'onlinekurs' || art === 'zertifikat') {
+                    <!-- Foto/Scan des Zertifikats -->
+                    <div class="zertifikat">
+                      @if (b.bildId) {
+                        <a [href]="'/api/medien/' + b.bildId" target="_blank" rel="noopener" class="vorschau" title="Открыть сертификат">
+                          <img [src]="'/api/medien/' + b.bildId" alt="Сертификат" (error)="$any($event.target).hidden = true" />
+                          <span>📄 Сертификат</span>
+                        </a>
+                        <button type="button" class="entfernen" (click)="b.bildId = undefined">Убрать фото</button>
+                      } @else {
+                        <label class="btn klein" [class.gesperrt]="zertifikatLaedt() === b">
+                          {{ zertifikatLaedt() === b ? '⟳ Загрузка…' : '📎 Добавить фото сертификата' }}
+                          <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" hidden
+                                 [disabled]="zertifikatLaedt() === b" (change)="zertifikatHochladen(b, $event)" />
+                        </label>
+                        <small class="tipp">JPG, PNG или PDF — файл также появится в архиве («Сертификаты»)</small>
+                      }
+                    </div>
+                  }
+                  <div class="zeitzeile">
+                    <span class="feldname">с</span> <app-zeitpunkt-feld [(wert)]="b.von" />
+                    <span class="feldname">по</span> <app-zeitpunkt-feld [(wert)]="b.bis" />
+                    <button type="button" class="entfernen" (click)="bildungEntfernen(b)" aria-label="Удалить запись">Удалить</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <section id="abschnitt-beruf" class="karte">
+          <h2>Карьера</h2>
+          <div class="gruppe-kopf">
+            <h3>Места работы</h3>
+            <button type="button" class="btn klein" (click)="taetigkeitHinzufuegen()">+ Добавить место работы</button>
+          </div>
+          @for (t of e.daten.profil.taetigkeiten; track t; let i = $index) {
+            <div class="eintrag">
+              <div class="raster">
+                <label>Работодатель *
+                  <input [name]="'t-a-' + i" [(ngModel)]="t.arbeitgeber" required maxlength="200" #ta="ngModel" [class.ungueltig]="ta.invalid && ta.touched" />
+                </label>
+                <label>Должность <input [name]="'t-p-' + i" [(ngModel)]="t.position" maxlength="100" /></label>
+                <label>Город <input [name]="'t-o-' + i" [(ngModel)]="t.ort" maxlength="100" /></label>
+              </div>
+              <div class="zeitzeile">
+                <span class="feldname">с</span> <app-zeitpunkt-feld [(wert)]="t.von" />
+                @if (!t.aktuell) { <span class="feldname">по</span> <app-zeitpunkt-feld [(wert)]="t.bis" /> }
+                <label class="inline"><input type="checkbox" [name]="'t-akt-' + i" [(ngModel)]="t.aktuell" /> работаю сейчас</label>
+                <button type="button" class="entfernen" (click)="taetigkeitEntfernen(t)">Удалить</button>
+              </div>
+              <label>Чем занимался(ась) <textarea [name]="'t-b-' + i" rows="2" [(ngModel)]="t.beschreibung" maxlength="2000"></textarea></label>
+            </div>
+          } @empty {
+            <p class="leer">Мест работы пока нет.</p>
+          }
+          @for (f of berufsListen; track f) {
+            <div class="feld"><span class="feldname">{{ listenText[f] }}</span>
+              <app-chips-eingabe [(werte)]="e.daten.profil[f]" />
+            </div>
+          }
+        </section>
+
+        <section id="abschnitt-skills" class="karte">
+          <h2>Навыки</h2>
+          <p class="hinweis">Что человек умеет: например, Excel, вождение, шитьё, английский язык, ремонт техники. По навыкам можно искать людей в дереве.</p>
+          <app-chips-eingabe [(werte)]="e.daten.profil.faehigkeiten" platzhalter="Добавить навык…" />
+        </section>
+
+        <section id="abschnitt-interessen" class="karte">
+          <h2>Хобби, интересы и личность</h2>
+          <div class="raster zwei">
+            @for (f of interessenListen; track f) {
+              <div class="feld"><span class="feldname">{{ listenText[f] }}</span>
+                <app-chips-eingabe [(werte)]="e.daten.profil[f]" />
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="abschnitt-reisen" class="karte">
+          <h2>Путешествия</h2>
+          <div class="raster zwei">
+            @for (f of reiseListen; track f) {
+              <div class="feld"><span class="feldname">{{ listenText[f] }}</span>
+                <app-chips-eingabe [(werte)]="e.daten.profil[f]" />
+              </div>
+            }
+          </div>
+        </section>
+
+        <section id="abschnitt-biografie" class="karte">
+          <h2>Биография</h2>
+          <label>Краткая биография (видна в шапке профиля)
+            <textarea name="kurzbiografie" rows="3" maxlength="1000" [(ngModel)]="e.daten.profil.kurzbiografie"></textarea>
+          </label>
+          <label>Подробная биография
+            <textarea name="biografie" rows="10" maxlength="20000" [(ngModel)]="e.daten.biografie"></textarea>
+          </label>
+        </section>
+      </form>
+    } @else {
+      <!-- ================= ANSICHT ================= -->
+      <section id="abschnitt-grund" class="karte">
+        <h2>Основное</h2>
+        <dl>
+          <dt>Пол</dt><dd>{{ p.geschlecht === 'maennlich' ? '♂ Мужской' : '♀ Женский' }}</dd>
+          @if (p.geburtsdatum) { <dt>Дата рождения</dt><dd>{{ datumText(p.geburtsdatum) }}</dd> }
+          @if (p.geburtsort || profilAnsicht().geburtsland) {
+            <dt>Место рождения</dt><dd>{{ verbinden(', ', p.geburtsort, profilAnsicht().geburtsland) }}</dd>
+          }
+          @if (profilAnsicht().nationalitaet) { <dt>Национальность</dt><dd>{{ profilAnsicht().nationalitaet }}</dd> }
+          @if (profilAnsicht().staatsangehoerigkeit) { <dt>Гражданство</dt><dd>{{ profilAnsicht().staatsangehoerigkeit }}</dd> }
+          @if (profilAnsicht().muttersprache) { <dt>Родной язык</dt><dd>{{ profilAnsicht().muttersprache }}</dd> }
+          @if (liste('weitereSprachen').length) { <dt>Другие языки</dt><dd>{{ liste('weitereSprachen').join(', ') }}</dd> }
+          @if (profilAnsicht().familienstand; as f) { <dt>Семейное положение</dt><dd>{{ familienstandText[f] }}</dd> }
+          @if (profilAnsicht().wohnort) { <dt>Место жительства</dt><dd>{{ profilAnsicht().wohnort }}</dd> }
+          @if (p.beruf) { <dt>Профессия</dt><dd><span class="beruf-symbol" aria-hidden="true">{{ berufSymbol(p.beruf) }}</span> {{ p.beruf }}</dd> }
+          @if (p.adresse) {
+            <dt>Адрес</dt>
+            <dd>{{ p.adresse }}
+              <small class="sichtbarkeit">{{ p.adresseOeffentlich ? '👁 виден всем' : '🔒 скрыт от других пользователей' }}</small>
+            </dd>
+          }
+          @if (verstorben(p)) {
+            <dt>Дата смерти</dt><dd>{{ p.sterbedatum ? datumText(p.sterbedatum) : 'неизвестна' }}</dd>
+            @if (profilAnsicht().sterbeort) { <dt>Место смерти</dt><dd>{{ profilAnsicht().sterbeort }}</dd> }
+          }
+        </dl>
+      </section>
+
+      <section id="abschnitt-herkunft" class="karte">
+        <h2>Семья</h2>
+        <dl>
+          <dt>Отец</dt>
+          <dd>@if (vater(); as v) { <a class="person" [routerLink]="['/person', v.id]">{{ name(v) }}</a> }
+              @else { {{ profilAnsicht().vaterName || '—' }} }</dd>
+          <dt>Мать</dt>
+          <dd>@if (mutter(); as m) { <a class="person" [routerLink]="['/person', m.id]">{{ name(m) }}</a> }
+              @else { {{ profilAnsicht().mutterName || '—' }} }</dd>
+          <dt>Супруг(а)</dt>
+          <dd>@if (partner(); as pa) { <a class="person" [routerLink]="['/person', pa.id]">{{ name(pa) }}</a> } @else { — }</dd>
+          <dt>Братья и сёстры</dt>
+          <dd>@for (g of geschwister(); track g.id) { <a class="person" [routerLink]="['/person', g.id]">{{ name(g) }}</a> } @empty { — }</dd>
+          <dt>Дети</dt>
+          <dd>@for (k of kinder(); track k.id) { <a class="person" [routerLink]="['/person', k.id]">{{ name(k) }}</a> } @empty { — }</dd>
+        </dl>
+      </section>
+
+      <section id="abschnitt-bildung" class="karte">
+        <h2>Образование</h2>
+        @if (profilAnsicht().bildung?.length) {
+          @for (art of bildungsarten; track art) {
+            @if (bildungNach(art).length) {
+              <h3>{{ bildungText[art] }}</h3>
+              <ul class="zeitleiste">
+                @for (b of bildungNach(art); track $index) {
+                  <li>
+                    <strong>{{ b.einrichtung }}</strong>@if (b.fach) { · {{ b.fach }} }
+                    <small>{{ verbinden(' · ', zeitraum(b.von, b.bis), b.ort, b.abschluss) }}</small>
+                    @if (b.bildId) {
+                      <a [href]="'/api/medien/' + b.bildId" target="_blank" rel="noopener" class="vorschau" title="Открыть сертификат">
+                        <img [src]="'/api/medien/' + b.bildId" alt="Сертификат" (error)="$any($event.target).hidden = true" />
+                        <span>📄 Сертификат</span>
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+        } @else { <p class="leer">Нет данных</p> }
+      </section>
+
+      <section id="abschnitt-beruf" class="karte">
+        <h2>Карьера</h2>
+        @if (taetigkeitenSortiert().length) {
+          <ul class="zeitleiste">
+            @for (t of taetigkeitenSortiert(); track $index) {
+              <li [class.aktuell]="t.aktuell">
+                <strong>{{ t.position ? t.position + ' · ' : '' }}{{ t.arbeitgeber }}</strong>
+                <small>{{ verbinden(' · ', zeitraum(t.von, t.bis, t.aktuell), t.ort) }}</small>
+                @if (t.beschreibung) { <p>{{ t.beschreibung }}</p> }
+              </li>
+            }
+          </ul>
+        }
+        @for (f of berufsListen; track f) {
+          @if (liste(f).length) {
+            <h3>{{ listenText[f] }}</h3>
+            <ul class="punkte">@for (w of liste(f); track w) { <li>{{ w }}</li> }</ul>
+          }
+        }
+        @if (!taetigkeitenSortiert().length && !hatListen(berufsListen)) { <p class="leer">Нет данных</p> }
+      </section>
+
+      <section id="abschnitt-skills" class="karte">
+        <h2>Навыки</h2>
+        @if (liste('faehigkeiten').length) {
+          <div class="skills">@for (w of liste('faehigkeiten'); track w) { <span class="chip skill">{{ w }}</span> }</div>
+        } @else { <p class="leer">Нет данных</p> }
+      </section>
+
+      <section id="abschnitt-interessen" class="karte">
+        <h2>Хобби, интересы и личность</h2>
+        @if (hatListen(interessenListen)) {
+          <dl>
+            @for (f of interessenListen; track f) {
+              @if (liste(f).length) {
+                <dt>{{ listenText[f] }}</dt>
+                <dd>@for (w of liste(f); track w) { <span class="chip">{{ w }}</span> }</dd>
+              }
+            }
+          </dl>
+        } @else { <p class="leer">Нет данных</p> }
+      </section>
+
+      <section id="abschnitt-reisen" class="karte">
+        <h2>Путешествия</h2>
+        @if (hatListen(reiseListen)) {
+          <dl>
+            @for (f of reiseListen; track f) {
+              @if (liste(f).length) {
+                <dt>{{ listenText[f] }}</dt>
+                <dd>@for (w of liste(f); track w) { <span class="chip">{{ w }}</span> }</dd>
+              }
+            }
+          </dl>
+        } @else { <p class="leer">Нет данных</p> }
+      </section>
+
+      <section id="abschnitt-biografie" class="karte">
+        <h2>Биография</h2>
+        @if (p.biografie) { <p class="bio">{{ p.biografie }}</p> } @else { <p class="leer">Нет данных</p> }
+      </section>
+
+      @if (p.geaendertAm) {
+        <p class="aenderung">Изменено {{ p.geaendertAm | date: 'dd.MM.yyyy HH:mm' }}@if (p.geaendertVon) { · {{ p.geaendertVon }} }</p>
+      }
+    }
+
+      <section id="abschnitt-archiv" class="karte">
+        <h2>Архив: фото, видео и документы</h2>
+        <app-medien-archiv [personId]="p.id" [darfHochladen]="darfBearbeiten()" />
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Immer sichtbare Speicherleiste ===== -->
+  @if (imBearbeiten()) {
+    <div class="speicherleiste" role="region" aria-label="Сохранение">
+      <div class="status">
+        @if (fehler().length) {
+          <ul class="fehlerliste" role="alert">@for (f of fehler(); track f) { <li>⚠ {{ f }}</li> }</ul>
+        } @else if (istGeaendert()) {
+          <span class="punkt"></span> Есть несохранённые изменения
+        } @else {
+          Изменений пока нет
+        }
+      </div>
+      <div class="knoepfe">
+        <button type="button" class="btn" (click)="abbrechen()">Отмена</button>
+        <button type="button" class="btn primaer" (click)="speichern()" title="Сохранить (Ctrl+S)">💾 Сохранить</button>
+      </div>
+    </div>
+  }
+</div>
+} @else {
+  <div class="laden">
+    @if (family.geladen()) {
+      <p>Человек не найден.</p>
+      <a routerLink="/" class="btn">← К дереву</a>
+    } @else {
+      <p>⟳ Загрузка…</p>
+    }
+  </div>
+}

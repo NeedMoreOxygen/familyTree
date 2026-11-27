@@ -1,0 +1,227 @@
+<aside class="panel" [class.verstorben]="hero().verstorben" [class]="hero().geschlecht">
+  <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+
+  <!-- ===== Bild oben: immer vollständig sichtbar ===== -->
+  <div class="hero">
+    <div class="bild">
+      @if (hero().foto) {
+        <!-- unscharfe Kopie füllt den Rand, das eigentliche Foto wird ganz gezeigt -->
+        <img class="hintergrund" [src]="hero().foto" alt="" aria-hidden="true" />
+        <div class="rahmen">
+          <img class="foto" [src]="hero().foto" [alt]="hero().titel" />
+        </div>
+      } @else {
+        <div class="platzhalter">{{ hero().initialen }}</div>
+      }
+      @if (!hero().verstorben) {
+        <app-ranke class="ecke oben-links" />
+        <app-ranke class="ecke unten-rechts" />
+      }
+    </div>
+    <div class="titelband">
+      @if (hero().verstorben) {
+        <div class="gedenken"><span class="linie"></span>Светлая память<span class="linie"></span></div>
+      }
+      <h2>{{ hero().titel }}</h2>
+      <div class="unterzeile">
+        @if (istIch() && modus() === 'ansicht') { <span class="ich-marke">Это вы</span> }
+        @if (hero().jahre) { <span class="jahre">{{ hero().jahre }}</span> }
+        @if (generation(); as gen) { <span class="generation">Поколение {{ gen }}</span> }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Informationen ===== -->
+  <div class="inhalt">
+    @if (modus() === 'ansicht' && person(); as p) {
+      <section>
+        <h3>Основное</h3>
+        <dl>
+          <dt>Пол</dt><dd>{{ p.geschlecht === 'maennlich' ? '♂ Мужской' : '♀ Женский' }}</dd>
+          @if (p.geburtsdatum) {
+            <dt>Дата рождения</dt>
+            <dd>{{ datumText(p.geburtsdatum) }}
+              @if (!istVerstorben(p) && alterText()) { <span class="neben">({{ alterText() }})</span> }
+            </dd>
+          }
+          @if (p.geburtsort) { <dt>Место рождения</dt><dd>{{ p.geburtsort }}</dd> }
+          @if (istVerstorben(p)) {
+            <dt>Дата смерти</dt><dd>{{ p.sterbedatum ? datumText(p.sterbedatum) : 'неизвестна' }}</dd>
+            @if (alterText()) {
+              <dt>{{ p.geschlecht === 'maennlich' ? 'Прожил' : 'Прожила' }}</dt><dd>{{ alterText() }}</dd>
+            }
+          }
+          @if (p.beruf) { <dt>Профессия</dt><dd><span class="beruf-symbol" aria-hidden="true">{{ berufSymbol(p.beruf) }}</span> {{ p.beruf }}</dd> }
+          @if (p.profil?.faehigkeiten?.length) {
+            <dt>Навыки</dt>
+            <dd class="skills">@for (s of p.profil!.faehigkeiten!; track s) { <span class="skill">{{ s }}</span> }</dd>
+          }
+        </dl>
+      </section>
+
+      @if (partner() || eltern().length || kinder().length) {
+        <section>
+          <h3>Семья</h3>
+          <dl>
+            @if (partner(); as partner) {
+              <dt>Супруг(а)</dt>
+              <dd><button type="button" class="chip" [class.tot]="istVerstorben(partner)" (click)="auswaehlen(partner)">{{ partner.vorname }} {{ partner.nachname }}</button></dd>
+            }
+            @if (eltern().length) {
+              <dt>Родители</dt>
+              <dd>@for (e of eltern(); track e.id) {
+                <button type="button" class="chip" [class.tot]="istVerstorben(e)" (click)="auswaehlen(e)">{{ e.vorname }}</button>
+              }</dd>
+            }
+            @if (kinder().length) {
+              <dt>Дети</dt>
+              <dd>
+                @if (kinder().length > 1 && auth.darfBearbeiten()) {
+                  <!-- Reihenfolge selbst festlegen: 1 = ganz links im Baum -->
+                  <ol class="kinder-reihenfolge" aria-label="Порядок детей (слева направо)">
+                    @for (k of kinder(); track k.id; let erstes = $first, letztes = $last) {
+                      <li>
+                        <span class="nr">{{ $index + 1 }}</span>
+                        <button type="button" class="chip" [class.tot]="istVerstorben(k)" (click)="auswaehlen(k)">{{ k.vorname }}</button>
+                        <span class="pfeile">
+                          <button type="button" class="pfeil" [disabled]="erstes" (click)="kindVerschieben($index, -1)"
+                                  [attr.aria-label]="k.vorname + ': левее'" title="Левее (раньше)">◀</button>
+                          <button type="button" class="pfeil" [disabled]="letztes" (click)="kindVerschieben($index, 1)"
+                                  [attr.aria-label]="k.vorname + ': правее'" title="Правее (позже)">▶</button>
+                        </span>
+                      </li>
+                    }
+                  </ol>
+                  <small class="neben">Порядок в дереве — слева направо.</small>
+                } @else {
+                  @for (k of kinder(); track k.id) {
+                    <button type="button" class="chip" [class.tot]="istVerstorben(k)" (click)="auswaehlen(k)">
+                      @if (kinder().length > 1) { {{ $index + 1 }}. }{{ k.vorname }}</button>
+                  }
+                }
+              </dd>
+            }
+          </dl>
+        </section>
+      }
+
+      @if (p.profil?.kurzbiografie || p.biografie) {
+        <section>
+          <h3>Биография</h3>
+          <!-- Im Panel nur die Kurzfassung; die ausführliche Biografie steht im Profil -->
+          <p class="bio kurz">{{ p.profil?.kurzbiografie || p.biografie }}</p>
+        </section>
+      }
+
+      @if (aenderungsInfo()) {
+        <p class="aenderung">{{ aenderungsInfo() }}</p>
+      }
+
+      <button type="button" class="profil-link" (click)="profilOeffnen()">
+        📖 Полный профиль <small>образование, карьера, интересы, архив фото</small>
+      </button>
+
+      @if (anfrageMeldung(); as m) {
+        <div class="anfrage-meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+      }
+      @if (meineOffeneAnfrage()) {
+        <p class="anfrage-offen">⏳ Ваш запрос «Это я» ожидает подтверждения администратора.</p>
+      }
+
+      @if (auth.darfBearbeiten()) {
+        <div class="aktionen">
+          <button type="button" class="btn primaer" (click)="profilOeffnen(true)">✎ Редактировать</button>
+          <button type="button" class="btn" (click)="starten('kind')" title="Добавить сына или дочь">+ Ребёнок</button>
+          @if (!partner()) {
+            <button type="button" class="btn" (click)="starten('partner')" title="Добавить мужа или жену">+ Супруг(а)</button>
+          }
+          <button type="button" class="btn gefahr" (click)="loeschen()">Удалить</button>
+        </div>
+      } @else if (istIch()) {
+        <div class="aktionen">
+          <button type="button" class="btn primaer" (click)="profilOeffnen(true)">✎ Изменить мои данные</button>
+        </div>
+      } @else if (darfDasBinIch()) {
+        <div class="aktionen">
+          <button type="button" class="btn primaer" (click)="dasBinIch()" title="Сообщить администратору, что это вы">👤 Это я</button>
+        </div>
+      } @else if (!meineOffeneAnfrage()) {
+        <p class="nur-lesen">У вас доступ только для просмотра.</p>
+      }
+      @if (auth.darfBearbeiten() && darfDasBinIch()) {
+        <button type="button" class="link-btn" (click)="dasBinIch()">👤 Это я — связать с моей учётной записью</button>
+      }
+    } @else if (modus() !== 'ansicht') {
+      <form [formGroup]="form" (ngSubmit)="speichern()">
+        <div class="zeile">
+          <label>Имя *
+            <input formControlName="vorname" maxlength="100" autocomplete="off" />
+            @if (form.controls.vorname.touched && form.controls.vorname.invalid) {
+              <small class="fehler">Пожалуйста, введите имя</small>
+            }
+          </label>
+          <label>Фамилия <input formControlName="nachname" maxlength="100" autocomplete="off" /></label>
+        </div>
+
+
+
+        <fieldset>
+          <legend>Пол</legend>
+          <label class="inline"><input type="radio" formControlName="geschlecht" value="maennlich" /> ♂ Мужской</label>
+          <label class="inline"><input type="radio" formControlName="geschlecht" value="weiblich" /> ♀ Женский</label>
+        </fieldset>
+
+        <div class="feld">
+          <span class="feldname">Дата рождения *</span>
+          <app-datum-feld formControlName="geburtsdatum" bezeichnung="Дата рождения" />
+          @if (datumFehlerText(form.controls.geburtsdatum.errors); as text) {
+            <small class="fehler">{{ text }}</small>
+          } @else if (form.controls.geburtsdatum.touched && form.controls.geburtsdatum.hasError('required')) {
+            <small class="fehler">Укажите дату рождения</small>
+          }
+        </div>
+        <label>Место рождения <input formControlName="geburtsort" maxlength="100" /></label>
+
+        <div class="gedenk-box" [class.an]="form.controls.verstorben.value">
+          <label class="inline"><input type="checkbox" formControlName="verstorben" /> Умер(ла)</label>
+          @if (form.controls.verstorben.value) {
+            <div class="feld">
+              <span class="feldname">Дата смерти (если известна)</span>
+              <app-datum-feld formControlName="sterbedatum" bezeichnung="Дата смерти" />
+              @if (datumFehlerText(form.controls.sterbedatum.errors); as text) {
+                <small class="fehler">{{ text }}</small>
+              }
+            </div>
+            @if (form.hasError('todVorGeburt')) { <small class="fehler">Дата смерти раньше даты рождения</small> }
+          }
+        </div>
+
+        <label>Профессия
+          <input formControlName="beruf" maxlength="100" list="panel-beruf-vorschlaege" autocomplete="off"
+                 placeholder="например: врач, программист, школьник" />
+          <datalist id="panel-beruf-vorschlaege">
+            @for (b of berufVorschlaege; track b) { <option [value]="b"></option> }
+          </datalist>
+        </label>
+        <label>Фото (адрес картинки)
+          <input formControlName="fotoUrl" placeholder="/images/family-bilder/имя.jpg или https://…" />
+          @if (form.controls.fotoUrl.invalid) {
+            <small class="fehler">Укажите путь, начинающийся с «/», или адрес http(s)://</small>
+          }
+        </label>
+        <label>Биография <textarea rows="4" formControlName="biografie" maxlength="10000"></textarea></label>
+
+        @if (beziehungsFehler()) {
+          <div class="formfehler" role="alert">⚠ {{ beziehungsFehler() }}</div>
+        } @else if (form.invalid && form.touched) {
+          <div class="formfehler" role="alert">⚠ Проверьте поля, отмеченные красным.</div>
+        }
+
+        <div class="aktionen">
+          <button type="submit" class="btn primaer">Сохранить</button>
+          <button type="button" class="btn" (click)="abbrechen()">Отмена</button>
+        </div>
+      </form>
+    }
+  </div>
+</aside>

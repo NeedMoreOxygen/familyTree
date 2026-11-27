@@ -1,0 +1,52 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="hilfe-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="hilfe-titel">Как пользоваться</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+
+    <section>
+      <h3>Обозначения</h3>
+      <ul class="legende">
+        <li><span class="symbol kranz"><app-lorbeer [groesse]="40" farbe="gruen" /></span> Зелёный венок — человек жив</li>
+        <li><span class="symbol kranz"><app-lorbeer [groesse]="40" farbe="gold" /></span> Золотой венок — светлая память (умер)</li>
+        <li><span class="symbol"><span class="g m">♂</span></span> мужчина &nbsp; <span class="g w">♀</span> женщина</li>
+        <li><span class="symbol zahl">48 лет</span> возраст; у умерших — прожитые годы</li>
+        <li><span class="symbol linie waag"></span> горизонтальная линия между двумя людьми — брак</li>
+        <li><span class="symbol linie senk"></span> линия вниз от пары — их дети</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Управление</h3>
+      <ul class="liste">
+        <li><strong>Нажмите на человека</strong> — справа откроется карточка со всеми сведениями.</li>
+        <li><strong>Перетаскивайте</strong> дерево мышью или пальцем, <strong>колесо мыши</strong> или два пальца — масштаб.</li>
+        <li>Кнопки <strong>1, 2, 3…</strong> слева — переход к поколению; <strong>⤢</strong> внизу — показать всё дерево.</li>
+        <li><strong>Поиск</strong> вверху: по имени, фамилии, профессии или навыку. На компьютере есть ещё фильтры по году рождения и ветви семьи.</li>
+        <li>В карточке: <strong>+ Ребёнок</strong> и <strong>+ Супруг(а)</strong> добавляют родственников прямо к этому человеку.</li>
+        <li>Все изменения <strong>сохраняются автоматически</strong> (вверху: «✓ Сохранено»).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Найти себя в дереве</h3>
+      <ul class="liste">
+        <li>Откройте свою карточку и нажмите <strong>«Это я»</strong> (или кнопку «Найти себя» вверху).</li>
+        <li>Администратор подтвердит запрос. После этого на вашей карточке появится отметка <strong>«вы»</strong>,
+          и вы сможете изменять свои данные — кроме пола, даты рождения и даты смерти.</li>
+        <li>Если вас нет в дереве, напишите администратору через «Найти себя → Меня нет в дереве».
+          Добавлять новых людей могут только администратор и редакторы.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Права доступа</h3>
+      <ul class="liste">
+        <li><strong>Только просмотр</strong> — видит дерево и может его напечатать.</li>
+        <li><strong>Редактор</strong> — дополнительно добавляет и изменяет людей.</li>
+        <li><strong>Администратор</strong> — дополнительно управляет пользователями, экспортом, импортом и резервными копиями.</li>
+      </ul>
+    </section>
+  </div>
+</div>

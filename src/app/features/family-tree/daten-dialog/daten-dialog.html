@@ -1,0 +1,88 @@
+<div class="backdrop" (click)="geschlossen.emit()">
+  <div class="dialog" role="dialog" aria-labelledby="daten-titel" (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="daten-titel">Управление данными</h2>
+      <button type="button" class="schliessen" (click)="geschlossen.emit()" aria-label="Закрыть">&times;</button>
+    </header>
+
+    <p class="info">
+      Все изменения сразу сохраняются в базе данных на сервере.
+      Сейчас в дереве: <strong>{{ family.personen().length }} чел.</strong>
+    </p>
+
+    @if (meldung(); as m) {
+      <div class="meldung" [class.fehler]="m.fehler" role="status">{{ m.text }}</div>
+    }
+
+    @if (alteDaten(); as alte) {
+      <section class="hinweis-alt">
+        <h3>Найдены старые данные в браузере</h3>
+        <p>До подключения базы данных изменения хранились только в этом браузере ({{ alte.length }} чел.).</p>
+        <div class="knoepfe">
+          <button type="button" class="btn primaer" [disabled]="beschaeftigt()" (click)="alteDatenUebernehmen()">Перенести в базу</button>
+          <button type="button" class="btn" [disabled]="beschaeftigt()" (click)="alteDatenVerwerfen()">Удалить</button>
+        </div>
+      </section>
+    }
+
+    <!-- ===== Export ===== -->
+    <section>
+      <h3>Экспорт и печать</h3>
+      <div class="karten">
+        <a class="export" [href]="daten.exportUrl()" download>
+          <strong>⬇ JSON</strong>
+          <span>Полная копия всех данных. Её можно снова импортировать.</span>
+        </a>
+        <button type="button" class="export" (click)="drucken.emit()">
+          <strong>🖶 Печать / PDF</strong>
+          <span>Всё дерево со всеми членами семьи на одной странице.</span>
+        </button>
+      </div>
+    </section>
+
+    @if (auth.istAdmin()) {
+    <!-- ===== Import ===== -->
+    <section>
+      <h3>Импорт</h3>
+      <p class="klein">Загрузить JSON-файл, ранее экспортированный из этой программы. Текущие данные будут заменены (с резервной копией).</p>
+      <label class="btn datei" [class.gesperrt]="beschaeftigt()">
+        ⬆ Выбрать JSON-файл
+        <input type="file" accept=".json,application/json" [disabled]="beschaeftigt()" (change)="importieren($event)" />
+      </label>
+    </section>
+
+    <!-- ===== Sicherungskopien ===== -->
+    <section>
+      <div class="titelzeile">
+        <h3>Резервные копии</h3>
+        <button type="button" class="btn primaer" [disabled]="beschaeftigt()" (click)="backupErstellen()">+ Создать копию</button>
+      </div>
+      <p class="klein">Автоматически: раз в день при первом изменении, а также перед импортом, сбросом и восстановлением.</p>
+
+      <ul class="backups">
+        @for (b of backups(); track b.name) {
+          <li>
+            <div class="b-text">
+              <strong>{{ b.erstelltAm | date: 'dd.MM.yyyy, HH:mm' }}</strong>
+              <span>{{ artText[b.art] }} · {{ b.anzahlPersonen }} чел. · {{ groesse(b.groesse) }}</span>
+            </div>
+            <div class="b-aktionen">
+              <button type="button" class="btn" [disabled]="beschaeftigt()" (click)="wiederherstellen(b)">Восстановить</button>
+              <a class="btn icon" [href]="daten.backupDownloadUrl(b.name)" download title="Скачать">⬇</a>
+              <button type="button" class="btn icon gefahr" [disabled]="beschaeftigt()" (click)="loeschen(b)" title="Удалить">🗑</button>
+            </div>
+          </li>
+        } @empty {
+          <li class="leer">Резервных копий пока нет</li>
+        }
+      </ul>
+    </section>
+
+    <!-- ===== Zurücksetzen ===== -->
+    <section class="gefahrzone">
+      <h3>Сброс</h3>
+      <button type="button" class="btn gefahr" [disabled]="beschaeftigt()" (click)="zuruecksetzen()">↺ Загрузить начальные данные</button>
+    </section>
+    }
+  </div>
+</div>

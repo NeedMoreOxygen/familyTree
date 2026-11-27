@@ -1,0 +1,38 @@
+<div class="leiste" role="search">
+  <label class="suche">
+    <span class="icon" aria-hidden="true">⌕</span>
+    <input type="search" placeholder="Имя, профессия или навык" enterkeyhint="search" autocomplete="off"
+           [value]="filter.suchtext()" (input)="filter.suchtext.set(text($event))"
+           (keydown.escape)="filter.suchtext.set(''); $event.stopPropagation()" />
+  </label>
+
+  <button type="button" class="mehr" [class.an]="mehrOffen() || filter.aktiv()" [attr.aria-expanded]="mehrOffen()"
+          (click)="mehrOffen.set(!mehrOffen())">
+    Фильтры {{ mehrOffen() ? '▴' : '▾' }}
+  </button>
+
+  <div class="weitere" [class.offen]="mehrOffen()">
+  <div class="jahre" title="Год рождения">
+    <span class="beschriftung">Год рожд.</span>
+    <input type="text" inputmode="numeric" maxlength="4" placeholder="с"
+           [value]="filter.jahrVon() ?? ''" (input)="filter.jahrVon.set(jahr($event))" />
+    <span>–</span>
+    <input type="text" inputmode="numeric" maxlength="4" placeholder="по"
+           [value]="filter.jahrBis() ?? ''" (input)="filter.jahrBis.set(jahr($event))" />
+  </div>
+
+  <select [value]="filter.zweigId()" (change)="filter.zweigId.set(text($event))" title="Ветвь семьи">
+    <option value="">Все ветви</option>
+    @for (zweig of filter.zweige(); track zweig.id) {
+      <option [value]="zweig.id">Ветвь: {{ zweig.name }}</option>
+    }
+  </select>
+
+  </div>
+
+  @if (filter.aktiv()) {
+    <button type="button" class="zuruecksetzen" (click)="filter.zuruecksetzen()" aria-label="Сбросить поиск и фильтр">
+      ✕<span class="lang"> Сбросить фильтр</span>
+    </button>
+  }
+</div>

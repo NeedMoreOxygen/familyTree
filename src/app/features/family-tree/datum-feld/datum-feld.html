@@ -1,0 +1,22 @@
+<div class="datum" role="group" [attr.aria-label]="bezeichnung()">
+  <select class="tag" [value]="tag()" [disabled]="gesperrt()" aria-label="День"
+          (change)="tagGewaehlt($event)" (blur)="beruehrt()">
+    <option value="">День</option>
+    @for (t of tage(); track t) {
+      <option [value]="'' + t" [selected]="tag() === '' + t">{{ t }}</option>
+    }
+  </select>
+  <select class="monat" [value]="monat()" [disabled]="gesperrt()" aria-label="Месяц"
+          (change)="monatGewaehlt($event)" (blur)="beruehrt()">
+    <option value="">Месяц</option>
+    @for (m of monate; track $index) {
+      <option [value]="'' + ($index + 1)" [selected]="monat() === '' + ($index + 1)">{{ m }}</option>
+    }
+  </select>
+  <input class="jahr" type="text" inputmode="numeric" maxlength="4" placeholder="Год"
+         [value]="jahr()" [disabled]="gesperrt()" aria-label="Год"
+         (input)="jahrEingegeben($event)" (blur)="beruehrt()" />
+  @if (ausgefuellt() && !gesperrt()) {
+    <button type="button" class="leeren" title="Очистить" aria-label="Очистить дату" (click)="leeren()">×</button>
+  }
+</div>

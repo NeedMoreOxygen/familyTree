@@ -1,0 +1,150 @@
+<div class="links">
+  <header>
+    <h1>Родовое <span>дерево</span></h1>
+    <div class="werkzeuge">
+      <span class="speicherstatus" [class]="family.status()" role="status" [title]="statusText()" [attr.aria-label]="statusText()">
+        @switch (family.status()) {
+          @case ('laden') { ⟳ }
+          @case ('speichert') { ⟳ }
+          @case ('gespeichert') { ✓ }
+          @case ('fehler') { ⚠ Ошибка }
+        }
+      </span>
+      @if (auth.darfBearbeiten()) {
+        <button type="button" class="haupt" (click)="neuePerson()" title="Добавить человека без родственников (например, другую ветвь семьи)" aria-label="Добавить человека">+<span class="lang"> Человек</span></button>
+      }
+      @if (auth.istAdmin()) {
+        <button type="button" class="nur-pc" (click)="datenOffen.set(true)" title="Экспорт, импорт, печать и резервные копии">Данные</button>
+      } @else {
+        <button type="button" class="nur-pc" (click)="drucken()" title="Напечатать или сохранить всё дерево как PDF">🖶 Печать</button>
+      }
+      <button type="button" class="rund glocke" (click)="benachrichtigungenOffen.set(true)"
+              [title]="glockenZahl() ? 'Новых уведомлений: ' + glockenZahl() : 'Уведомления: дни рождения и другое'"
+              [attr.aria-label]="'Уведомления' + (glockenZahl() ? ', новых: ' + glockenZahl() : '')">
+        🔔@if (glockenZahl()) { <span class="zaehler">{{ glockenZahl() }}</span> }
+      </button>
+      <button type="button" class="rund" (click)="hilfeOffen.set(true)" title="Помощь и обозначения" aria-label="Помощь">?</button>
+      <app-benutzer-menue (passwortAendern)="kontoOffen.set(true)" />
+    </div>
+  </header>
+  @if (family.fehler(); as fehler) {
+    <div class="fehlerband" role="alert">
+      ⚠ {{ fehler }}
+      <button type="button" (click)="family.neuLaden()">Повторить</button>
+    </div>
+  }
+  @if (hinweis(); as h) {
+    <div class="hinweisband" [class]="h.art" role="status">
+      <span>{{ h.text }}</span>
+      @if (h.knopf) { <button type="button" (click)="h.knopf.aktion()">{{ h.knopf.text }}</button> }
+      <button type="button" class="weg" (click)="hinweisAusblenden(h.schluessel)" aria-label="Скрыть подсказку">×</button>
+    </div>
+  }
+  <app-filter-leiste />
+
+  <div class="bereich">
+    <app-zoom-flaeche class="flaeche">
+      <div class="baum">
+        <app-linien />
+        @for (wurzel of family.wurzeln(); track wurzel.id) {
+          <app-tree-node [person]="wurzel" (gewaehlt)="oeffnen($event)" />
+        }
+      </div>
+    </app-zoom-flaeche>
+
+    @if (family.geladen() && !family.wurzeln().length) {
+      <p class="leer">Дерево пусто.@if (auth.darfBearbeiten()) { Нажмите «+ Новый человек», чтобы добавить первого человека.}</p>
+    }
+
+    <!-- Trefferliste der Suche -->
+    @if (filter.aktiv()) {
+      <section class="treffer" aria-label="Результаты поиска">
+        <header>
+          <button type="button" class="umschalten" (click)="listeOffen.set(!listeOffen())">
+            {{ listeOffen() ? '▾' : '▸' }} Найдено: {{ filter.treffer().length }}
+          </button>
+          @if (filter.treffer().length) {
+            <button type="button" class="zeigen" title="Показать найденных на дереве" (click)="trefferZeigen()">⤢ На дереве</button>
+          }
+        </header>
+        @if (listeOffen()) {
+          <ul>
+            @for (p of filter.treffer(); track p.id) {
+              <li>
+                <button type="button" [class.tot]="istVerstorben(p)" [class.aktiv]="family.ausgewaehltId() === p.id" (click)="oeffnen(p)">
+                  <span class="mini" [class]="p.geschlecht">
+                    @if (p.fotoUrl) { <img [src]="p.fotoUrl" alt="" /> } @else { {{ initialen(p) }} }
+                  </span>
+                  <span class="text">
+                    <strong>{{ p.vorname }} {{ p.nachname }}</strong>
+                    <small>{{ unterzeile(p) }}</small>
+                  </span>
+                </button>
+              </li>
+            } @empty {
+              <li class="nichts">Никого не найдено</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    <!-- Navigation zwischen Generationen -->
+    @if (generationen().length > 1) {
+      <nav class="generationen" aria-label="Поколения">
+        <span class="titel">Поколение</span>
+        <button type="button" class="pfeil" title="Предыдущее поколение"
+                [disabled]="(aktiveGeneration() ?? 1) <= 1"
+                (click)="zuGeneration((aktiveGeneration() ?? 2) - 1)">▲</button>
+        @for (gen of generationen(); track gen) {
+          <button type="button" class="gen" [class.aktiv]="aktiveGeneration() === gen"
+                  [title]="'Поколение ' + gen" (click)="zuGeneration(gen)">{{ gen }}</button>
+        }
+        <button type="button" class="pfeil" title="Следующее поколение"
+                [disabled]="(aktiveGeneration() ?? 0) >= generationen().length"
+                (click)="zuGeneration((aktiveGeneration() ?? 0) + 1)">▼</button>
+      </nav>
+    }
+
+    <!-- Zoom -->
+    <div class="zoom" role="group" aria-label="Масштаб">
+      <button type="button" title="Уменьшить" (click)="zoomen(1 / 1.25)">−</button>
+      <span class="prozent">{{ zoomProzent() }}%</span>
+      <button type="button" title="Увеличить" (click)="zoomen(1.25)">+</button>
+      <button type="button" class="alles" title="Показать всё дерево" (click)="allesZeigen()">⤢</button>
+    </div>
+
+    <p class="hinweis">Перетаскивайте мышью · колесо мыши — масштаб</p>
+  </div>
+</div>
+
+@if (panelOffen()) {
+  <app-person-panel class="rechts" (geschlossen)="schliessen()" />
+}
+
+@if (datenOffen()) {
+  @defer (on immediate) {
+    <app-daten-dialog (geschlossen)="datenOffen.set(false)" (drucken)="drucken()" />
+  }
+}
+
+@if (hilfeOffen()) {
+  @defer (on immediate) {
+    <app-hilfe-dialog (geschlossen)="hilfeOffen.set(false)" />
+  }
+}
+@if (kontoOffen()) {
+  @defer (on immediate) {
+    <app-konto-dialog (geschlossen)="kontoOffen.set(false)" />
+  }
+}
+@if (findeMichOffen()) {
+  @defer (on immediate) {
+    <app-finde-mich-dialog (geschlossen)="findeMichSchliessen()" (zeigen)="personZeigen($event)" />
+  }
+}
+@if (benachrichtigungenOffen()) {
+  @defer (on immediate) {
+    <app-benachrichtigungen-dialog (geschlossen)="benachrichtigungenSchliessen()" (zeigen)="personZeigen($event)" />
+  }
+}

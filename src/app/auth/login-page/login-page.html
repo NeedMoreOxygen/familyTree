@@ -1,0 +1,60 @@
+<main class="seite">
+  <div class="karte">
+    <h1>Родовое <span>дерево</span></h1>
+
+    @if (auth.eingerichtet()) {
+      <p class="untertitel">Войдите, чтобы открыть семейное дерево.</p>
+      <form [formGroup]="anmeldeForm" (ngSubmit)="anmelden()" novalidate>
+        <label>Логин
+          <input formControlName="benutzername" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus />
+        </label>
+        <label>Пароль
+          <span class="passwort">
+            <input [type]="passwortSichtbar() ? 'text' : 'password'" formControlName="passwort" autocomplete="current-password"
+                   autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" class="auge" (click)="passwortSichtbar.set(!passwortSichtbar())"
+                    [attr.aria-label]="passwortSichtbar() ? 'Скрыть пароль' : 'Показать пароль'">
+              {{ passwortSichtbar() ? 'Скрыть' : 'Показать' }}
+            </button>
+          </span>
+        </label>
+        @if (anmeldeForm.touched && anmeldeForm.invalid) {
+          <small class="fehler">Введите логин и пароль</small>
+        }
+        @if (fehler()) { <div class="meldung" role="alert">{{ fehler() }}</div> }
+        <button type="submit" class="btn" [disabled]="laeuft()">{{ laeuft() ? 'Вход…' : 'Войти' }}</button>
+      </form>
+      <p class="hinweis">Нет учётной записи? Обратитесь к администратору семьи.</p>
+    } @else {
+      <p class="untertitel">Первый запуск: создайте учётную запись администратора.
+        Администратор может добавлять других пользователей и назначать им права.</p>
+      <form [formGroup]="einrichtenForm" (ngSubmit)="einrichten()" novalidate>
+        <label>Логин
+          <input formControlName="benutzername" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          @if (einrichtenForm.controls.benutzername.touched && einrichtenForm.controls.benutzername.invalid) {
+            <small class="fehler">3–40 символов: буквы, цифры, «.», «_», «-»</small>
+          }
+        </label>
+        <label>Ваше имя (будет видно в истории изменений)
+          <input formControlName="anzeigename" autocomplete="name" />
+        </label>
+        <label>Пароль (не менее 8 символов)
+          <input type="password" formControlName="passwort" autocomplete="new-password" />
+          @if (einrichtenForm.controls.passwort.touched && einrichtenForm.controls.passwort.invalid) {
+            <small class="fehler">Не менее 8 символов</small>
+          }
+        </label>
+        <label>Повторите пароль
+          <input type="password" formControlName="wiederholung" autocomplete="new-password" />
+        </label>
+        @if (auth.codeNoetig()) {
+          <label>Код установки (указан на сервере)
+            <input type="password" formControlName="code" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </label>
+        }
+        @if (fehler()) { <div class="meldung" role="alert">{{ fehler() }}</div> }
+        <button type="submit" class="btn" [disabled]="laeuft()">{{ laeuft() ? 'Создание…' : 'Создать администратора' }}</button>
+      </form>
+    }
+  </div>
+</main>
